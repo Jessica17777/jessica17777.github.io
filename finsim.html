@@ -488,6 +488,17 @@ function getChart(domId, key) {
   });
   return chart;
 }
+let chartResizeFrame = 0;
+window.addEventListener('resize', ()=>{
+  cancelAnimationFrame(chartResizeFrame);
+  chartResizeFrame = requestAnimationFrame(()=>{
+    Object.values(chartIns).forEach(chart=>{
+      if(chart && !chart.isDisposed() && chart.getDom().clientWidth > 0 && chart.getDom().clientHeight > 0){
+        chart.resize();
+      }
+    });
+  });
+});
 // 安全读取本地存储，防止解析报错
 function getStorage(key, def) {
   try {
@@ -510,7 +521,7 @@ const COMMISSION_RATE = 0.0003;
 const STAMP_TAX_RATE = 0.001;
 const MIN_COMMISSION = 5;
 const INITIAL_CAPITAL = 100000;
-const STORAGE_VERSION = 2;
+const STORAGE_VERSION = 3;
 // 基础行情数据
 const INDICES = [
   {name:'上证指数',val:3350.28,base:3350.28,chg:0.62},
@@ -550,6 +561,7 @@ if(savedStockPrices && typeof savedStockPrices === 'object'){
     if(Number.isFinite(savedPrice) && savedPrice > 0) s.price = savedPrice;
   });
 }
+const savedStockPrevClose = getStorage('fg_stockPrevClose', null);
 const savedIndices = getStorage('fg_indices', null);
 if(Array.isArray(savedIndices)){
   savedIndices.forEach(saved => {
@@ -563,6 +575,10 @@ if(Array.isArray(savedIndices)){
 
 // 全局状态读取
 let day = Math.max(1, parseInt(getStorage('fg_day', 1)) || 1);
+STOCKS.forEach(s => {
+  const savedPrevClose = savedStockPrevClose && Number(savedStockPrevClose[s.code]);
+  s.prevClose = Number.isFinite(savedPrevClose) && savedPrevClose > 0 ? savedPrevClose : day > 1 ? s.price : s.base;
+});
 let cash = Math.max(0, parseFloat(getStorage('fg_cash', INITIAL_CAPITAL)) || 0);
 let holdings = getStorage('fg_holdings', {});
 if(!holdings || typeof holdings !== 'object' || Array.isArray(holdings)) holdings = {};
@@ -621,6 +637,7 @@ function snapshotState(){
     todayBuyQty:cloneState(todayBuyQty),
     navHist:cloneState(navHist),
     stockPrices:Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price])),
+    stockPrevClose:Object.fromEntries(STOCKS.map(stock => [stock.code, stock.prevClose])),
     indices:INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}))
   };
 }
@@ -634,6 +651,7 @@ function restoreState(snapshot){
   navHist = cloneState(snapshot.navHist);
   STOCKS.forEach(stock => {
     if(Number.isFinite(Number(snapshot.stockPrices[stock.code]))) stock.price = Number(snapshot.stockPrices[stock.code]);
+    if(Number.isFinite(Number(snapshot.stockPrevClose[stock.code]))) stock.prevClose = Number(snapshot.stockPrevClose[stock.code]);
   });
   snapshot.indices.forEach(saved => {
     const target = INDICES.find(index => index.name === saved.name);
@@ -653,6 +671,7 @@ function save() {
   try {
     journal = journal.slice(0, 200);
     const stockPrices = Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price]));
+    const stockPrevClose = Object.fromEntries(STOCKS.map(stock => [stock.code, stock.prevClose]));
     const indices = INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}));
     localStorage.setItem('fg_day', JSON.stringify(day));
     localStorage.setItem('fg_cash', JSON.stringify(cash));
@@ -661,6 +680,7 @@ function save() {
     localStorage.setItem('fg_journal', JSON.stringify(journal));
     localStorage.setItem('fg_todayBuyQty', JSON.stringify(todayBuyQty));
     localStorage.setItem('fg_stockPrices', JSON.stringify(stockPrices));
+    localStorage.setItem('fg_stockPrevClose', JSON.stringify(stockPrevClose));
     localStorage.setItem('fg_indices', JSON.stringify(indices));
     localStorage.setItem('fg_stateVersion', JSON.stringify(STORAGE_VERSION));
     localStorage.removeItem('fg_todayBuy');
@@ -687,6 +707,7 @@ function nextDay(){
   updateIndices();
   day++;
   STOCKS.forEach(s => {
+    s.prevClose = s.price;
     const trend = Math.sin(day * 0.08) * 0.002 + (Math.random()-0.48)*0.028;
     s.price = Math.round(s.price * (1 + trend) * 100) / 100;
   });
@@ -765,7 +786,7 @@ function execTrade(dir) {
       holdings[code] = {name:stock.name,qty:0,avgCost:0,currentPrice:price};
     }
     const h = holdings[code];
-    h.avgCost = (h.avgCost * h.qty + nominal) / (h.qty + qty);
+    h.avgCost = (h.avgCost * h.qty + totalCost) / (h.qty + qty);
     h.qty += qty;
     h.currentPrice = price;
     todayBuyQty[code] = (todayBuyQty[code] || 0) + qty;
@@ -781,8 +802,9 @@ function execTrade(dir) {
       showTradeMsg('持仓股数不足', '#d63031');
       return;
     }
-    if(qty % 100 !== 0 && !(qty === ownedQty && ownedQty < 100)) {
-      showTradeMsg('卖出数量须为100股整数倍；零股需一次性全部卖出', '#d63031');
+    const oddLotQty = ownedQty % 100;
+    if(qty % 100 !== 0 && (oddLotQty === 0 || qty > oddLotQty)) {
+      showTradeMsg('卖出数量须为100股整数倍；零股部分需一次性卖出', '#d63031');
       return;
     }
     if(qty > sellableQty) {
@@ -932,7 +954,7 @@ function resetAll(){
   if(!confirm('确定清空所有模拟账户数据？不可恢复')) return;
   try {
     ['fg_day','fg_cash','fg_holdings','fg_nav','fg_journal','fg_selStock','fg_todayBuy',
-      'fg_todayBuyQty','fg_stockPrices','fg_indices','fg_stateVersion'].forEach(key=>localStorage.removeItem(key));
+      'fg_todayBuyQty','fg_stockPrices','fg_stockPrevClose','fg_indices','fg_stateVersion'].forEach(key=>localStorage.removeItem(key));
     location.reload();
   } catch(error) {
     showTradeMsg('本地存储清理失败，请检查浏览器设置', '#d63031');
@@ -979,8 +1001,9 @@ function renderAll(){
   ).join('');
   // 股票列表
   document.getElementById('stockList').innerHTML = STOCKS.map(s=>{
-    const diff = s.price - s.base;
-    const ratio = diff / s.base * 100;
+    const previousClose = Number(s.prevClose) > 0 ? Number(s.prevClose) : s.base;
+    const diff = s.price - previousClose;
+    const ratio = diff / previousClose * 100;
     return `<div class="stock-row" onclick="selectStock('${s.code}')">
       <div>
         <div class="s-name">${s.name}</div>
@@ -988,7 +1011,7 @@ function renderAll(){
       </div>
       <div>
         <div class="s-price ${ratio>0?'up':ratio<0?'down':'flat'}">¥${s.price.toFixed(2)}</div>
-        <div class="s-chg ${ratio>0?'up':ratio<0?'down':'flat'}">${ratio>0?'+':''}${ratio.toFixed(2)}%</div>
+        <div class="s-chg ${ratio>0?'up':ratio<0?'down':'flat'}">今日 ${ratio>0?'+':''}${ratio.toFixed(2)}%</div>
       </div>
     </div>`
   }).join('');
@@ -1018,7 +1041,7 @@ function renderAll(){
       return `<div class="hold-item">
         <div class="hold-left">
           <div class="h-name">${h.name}</div>
-          <div class="h-detail">${h.qty}股 · 成本¥${h.avgCost.toFixed(2)}</div>
+          <div class="h-detail">${h.qty}股 · 含费成本¥${h.avgCost.toFixed(2)}</div>
         </div>
         <div class="hold-right">
           <div class="h-val">¥${mv.toFixed(0)}</div>
