@@ -11,6 +11,7 @@
   --primary:#315d55;
   --rise:#b54a3a;
   --fall:#2f7d63;
+  --danger:#a9362d;
   --bg:#f4f1e9;
   --card:#fffdf8;
   --text:#25292a;
@@ -247,9 +248,9 @@ input.tool-input{
   font-size:0.85rem;
   background:#fff
 }
-.result-val{font-size:1.5rem;font-weight:700;color:var(--primary);margin:8px 0}
+.result-val{font-size:1.5rem;font-weight:700;color:var(--text);margin:8px 0}
 .result-label{font-size:0.75rem;color:var(--gray)}
-.form-error{font-size:.78rem;color:var(--fall);background:#f6e9e5;border-left:3px solid var(--fall);padding:9px 11px}
+.form-error{font-size:.78rem;color:var(--danger);background:#f6e9e5;border-left:3px solid var(--danger);padding:9px 11px}
 .chart-box{width:100%;height:200px}
 /* 个人页 */
 .profile-card{text-align:center;padding:24px}
@@ -454,7 +455,7 @@ input.tool-input{
         <p style="color:var(--gray);font-size:0.85rem;text-align:center;padding:12px 0">暂无交易记录</p>
       </div>
     </div>
-    <button class="btn-primary" style="width:100%;background:var(--fall)" onclick="resetAll()">重置所有模拟数据</button>
+    <button class="btn-primary" style="width:100%;background:var(--danger)" onclick="resetAll()">重置所有模拟数据</button>
   </div>
 </div>
 <!-- 底部导航 -->
@@ -585,7 +586,7 @@ function nextDay(){
   renderAll();
   document.getElementById('tradeDay').textContent = day;
   document.querySelector('[data-tab="market"]').click();
-  showTradeMsg(`已切换至第 ${day} 个交易日`, '#315d55');
+  showTradeMsg(`已切换至第 ${day} 个交易日`, '#25292a');
 }
 // 交易提示3秒自动消失
 function showTradeMsg(msg, color){
@@ -654,7 +655,10 @@ function execTrade(dir) {
     journal.unshift({
       type:'sell',name:stock.name,code,qty,price,day,pnl,time:new Date().toLocaleString()
     });
-    showTradeMsg(`卖出${stock.name}${qty}股，模拟盈亏${pnl>=0?'+':''}${pnl.toFixed(2)}`, '#2f7d63');
+    showTradeMsg(
+      `卖出${stock.name}${qty}股，模拟盈亏${pnl>0?'+':''}${pnl.toFixed(2)}`,
+      pnl > 0 ? '#b54a3a' : pnl < 0 ? '#2f7d63' : '#8a8d88'
+    );
   }
   navHist.push(Math.round(getTotalAssets()));
   save();
@@ -698,7 +702,7 @@ function calcDCF(){
   document.getElementById('dcfResult').innerHTML = `
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
     <div><div class="result-label">企业总价值</div><div class="result-val" style="font-size:1.1rem">¥${(ev/10000).toFixed(0)}万</div></div>
-    <div><div class="result-label">每股内在价值</div><div class="result-val" style="font-size:1.3rem;color:var(--rise)">¥${perShare.toFixed(2)}</div></div>
+    <div><div class="result-label">每股内在价值</div><div class="result-val" style="font-size:1.3rem">¥${perShare.toFixed(2)}</div></div>
     <div><div class="result-label">终值占估值</div><div class="result-val" style="font-size:1.1rem">${terminalRatio.toFixed(0)}%</div></div>
   </div>
   <p style="font-size:.74rem;color:var(--gray);margin-top:10px">结果完全基于当前输入假设，不代表市场合理价格。${terminalRatio>80?' 当前终值占比较高，估值对永续增长率较敏感。':''}</p>`;
@@ -735,9 +739,9 @@ function calcCompound(){
   const profit = total - totalInput;
   document.getElementById('cpResult').innerHTML = `
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-    <div><div class="result-label">期末总资产</div><div class="result-val" style="color:var(--rise)">¥${Math.round(total).toLocaleString()}</div></div>
+    <div><div class="result-label">期末总资产</div><div class="result-val">¥${Math.round(total).toLocaleString()}</div></div>
     <div><div class="result-label">总投入本金</div><div class="result-val">¥${Math.round(totalInput).toLocaleString()}</div></div>
-    <div><div class="result-label">复利总收益</div><div class="result-val" style="color:var(--primary)">¥${Math.round(profit).toLocaleString()}</div></div>
+    <div><div class="result-label">复利总收益</div><div class="result-val">¥${Math.round(profit).toLocaleString()}</div></div>
   </div>`;
   // 绘制收益曲线
   const chart = getChart('cpChartBox', 'compound');
@@ -750,7 +754,7 @@ function calcCompound(){
     xAxis:{type:'category',data:xLabel,axisLabel:{fontSize:10}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:'#eee'}}},
     series:[{
-      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#2f7d63'},
+      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#315d55'},
       areaStyle:{
         color:{
           type:'linear',x:0,y:0,x2:0,y2:1,
@@ -787,10 +791,10 @@ function renderAll(){
   document.getElementById('hTotal').textContent = '¥' + totalAsset.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   document.getElementById('hCash').textContent = '¥' + cash.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   const pnlDom = document.getElementById('hPnl');
-  pnlDom.textContent = (totalPnl >= 0 ? '+' : '') + '¥' + totalPnl.toFixed(0);
+  pnlDom.textContent = (totalPnl > 0 ? '+' : '') + '¥' + totalPnl.toFixed(0);
   pnlDom.className = 's-val ' + (totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat');
   const retDom = document.getElementById('hReturn');
-  retDom.textContent = (returnRate >= 0 ? '+' : '') + returnRate.toFixed(1) + '%';
+  retDom.textContent = (returnRate > 0 ? '+' : '') + returnRate.toFixed(1) + '%';
   retDom.className = 's-val ' + (returnRate > 0 ? 'up' : returnRate < 0 ? 'down' : 'flat');
   // 大盘滚动栏
   document.getElementById('marketTicker').innerHTML = INDICES.map(i=>`
