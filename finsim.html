@@ -520,7 +520,7 @@ const COMMISSION_RATE = 0.0003;
 const STAMP_TAX_RATE = 0.001;
 const MIN_COMMISSION = 5;
 const INITIAL_CAPITAL = 100000;
-const STORAGE_VERSION = 4;
+const STORAGE_VERSION = 5;
 // 基础行情数据
 const INDICES = [
   {name:'上证指数',val:3350.28,base:3350.28,chg:0,volatility:0.006},
@@ -590,6 +590,18 @@ let holdings = getStorage('fg_holdings', {});
 if(!holdings || typeof holdings !== 'object' || Array.isArray(holdings)) holdings = {};
 let journal = getStorage('fg_journal', []);
 if(!Array.isArray(journal)) journal = [];
+const untouchedFirstDay = day === 1 && Object.keys(holdings).length === 0 && journal.length === 0
+  && STOCKS.every(stock => Math.abs(stock.price - stock.prevClose) < 0.000001)
+  && INDICES.every(index => Math.abs(index.val - index.prevClose) < 0.000001);
+if(untouchedFirstDay){
+  STOCKS.forEach(stock => {
+    stock.price = Math.round(stock.base * (1 + (Math.random()-0.48)*0.018) * 100) / 100;
+  });
+  INDICES.forEach(index => {
+    index.val = Math.round(index.base * (1 + (Math.random()-0.48)*index.volatility) * 100) / 100;
+    index.chg = Math.round((index.val-index.prevClose)/index.prevClose*10000)/100;
+  });
+}
 
 const rawTodayBuyQty = getStorage('fg_todayBuyQty', null);
 let todayBuyQty = rawTodayBuyQty && typeof rawTodayBuyQty === 'object' && !Array.isArray(rawTodayBuyQty)
