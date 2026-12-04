@@ -252,6 +252,7 @@ input.tool-input{
 .result-label{font-size:0.75rem;color:var(--gray)}
 .form-error{font-size:.78rem;color:var(--danger);background:#f6e9e5;border-left:3px solid var(--danger);padding:9px 11px}
 .chart-box{width:100%;height:200px}
+.chart-hint{font-size:.74rem;color:var(--gray);margin:-5px 0 8px;line-height:1.6}
 /* 个人页 */
 .profile-card{text-align:center;padding:24px}
 .profile-card .avatar{
@@ -368,7 +369,8 @@ input.tool-input{
       </div>
     </div>
     <div class="card">
-      <div class="card-title">模拟净值走势</div>
+      <div class="card-title">模拟净值走势 <span class="tip" id="navChartTip">初始 ¥100,000</span></div>
+      <div class="chart-hint" id="navHint"></div>
       <div id="navChart" class="chart-box"></div>
     </div>
     <div class="card">
@@ -870,18 +872,43 @@ function renderAll(){
     }).join('');
   }
   // 净值曲线图表
+  const navStart = Math.max(Number(navHist[0]) || 100000, 1);
+  const navReturn = (totalAsset / navStart - 1) * 100;
+  const navDirection = navReturn > 0 ? 'up' : navReturn < 0 ? 'down' : 'flat';
+  document.getElementById('navChartTip').innerHTML =
+    `当前 ¥${totalAsset.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')} · <span class="${navDirection}">${navReturn > 0 ? '+' : ''}${navReturn.toFixed(2)}%</span>`;
+  document.getElementById('navHint').textContent = holdArr.length === 0
+    ? '当前没有持仓，现金账户净值不会随行情变化。买入股票后，曲线会在每个交易日收盘后更新。'
+    : `持仓市值 ¥${stockMarketVal.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}，每推进一个交易日更新一次净值。`;
+
+  const navMin = Math.min(...navHist);
+  const navMax = Math.max(...navHist);
+  const navPadding = Math.max((navMax - navMin) * 0.35, totalAsset * 0.0015, 50);
   const navChart = getChart('navChart', 'nav');
   if(navChart) navChart.setOption({
     backgroundColor:'transparent',
     grid:{left:'3%',right:'3%',bottom:'3%',top:'3%',containLabel:true},
+    tooltip:{trigger:'axis',formatter:params=>`${params[0].axisValue}<br/>净值 ¥${Number(params[0].value).toFixed(2)}`},
     xAxis:{type:'category',data:navHist.map((_,i)=>`${i+1}日`),axisLabel:{fontSize:9,color:'#b2bec3'}},
-    yAxis:{type:'value',splitLine:{lineStyle:{color:'#f5f6fa'}},axisLabel:{fontSize:9,color:'#b2bec3'}},
+    yAxis:{
+      type:'value',
+      min:Math.floor(navMin-navPadding),
+      max:Math.ceil(navMax+navPadding),
+      splitLine:{lineStyle:{color:'#eeeae3'}},
+      axisLabel:{fontSize:9,color:'#b2bec3',formatter:value=>`¥${(value/1000).toFixed(1)}k`}
+    },
     series:[{
-      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#315d55'},
+      type:'line',smooth:true,showSymbol:true,symbolSize:5,lineStyle:{width:2,color:'#315d55'},
       areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[
         {offset:0,color:'rgba(49,93,85,0.14)'},{offset:1,color:'rgba(49,93,85,0)'}
       ]}},
-      data:navHist
+      data:navHist,
+      markLine:{
+        silent:true,symbol:'none',
+        lineStyle:{color:'#c9c2b6',type:'dashed',width:1},
+        label:{show:false},
+        data:[{yAxis:navStart}]
+      }
     }]
   },true);
   // 资产饼图
