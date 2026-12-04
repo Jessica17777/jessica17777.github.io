@@ -3,19 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinGuide | 投资助手</title>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<title>FinGuide | 模拟投资学习工具</title>
+<script src="assets/echarts.min.js"></script>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --primary:#0984e3;
-  --rise:#00b894;
-  --fall:#d63031;
-  --bg:#f5f6fa;
-  --card:#fff;
-  --text:#2d3436;
-  --gray:#b2bec3;
-  --radius:12px
+  --primary:#315d55;
+  --rise:#2f7d63;
+  --fall:#b54a3a;
+  --bg:#f4f1e9;
+  --card:#fffdf8;
+  --text:#25292a;
+  --gray:#8a8d88;
+  --line:#d7d0c4;
+  --rust:#a34c39;
+  --radius:8px
 }
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
@@ -23,22 +25,31 @@ body{
   color:var(--text);
   overflow-x:hidden
 }
-.container{max-width:1000px;margin:0 auto;padding:0 16px}
+.container{max-width:1000px;margin:0 auto;padding:0 20px}
 /* 顶部导航 */
 .top-bar{
-  background:linear-gradient(135deg,#0984e3,#6c5ce7);
-  color:#fff;
-  padding:12px 0;
+  background:rgba(244,241,233,.94);
+  color:var(--text);
+  padding:13px 0;
   position:sticky;
   top:0;
-  z-index:100
+  z-index:100;
+  border-bottom:1px solid rgba(89,77,62,.16);
+  backdrop-filter:blur(14px)
 }
 .top-bar .container{display:flex;justify-content:space-between;align-items:center}
-.top-bar .logo{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:6px}
-.top-bar .logo span{background:rgba(255,255,255,0.2);border-radius:4px;padding:2px 8px;font-size:0.7rem}
-.top-bar .date{font-size:0.75rem;opacity:0.8}
+.top-bar .logo{font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px}
+.top-bar .logo span{border:1px solid var(--line);border-radius:3px;padding:1px 7px;font-size:0.66rem;color:var(--rust);font-weight:500}
+.top-bar .date{font-size:0.72rem;color:var(--gray)}
+.back-link{font-size:.72rem;color:var(--gray)}
+.back-link:hover{color:var(--rust)}
+.sim-notice{
+  padding:9px 0;background:#ede8de;border-bottom:1px solid var(--line);
+  color:#77756f;font-size:.72rem;line-height:1.6
+}
+.sim-notice strong{color:var(--rust)}
 /* 大盘滚动栏 */
-.market-bar{background:#fff;border-bottom:1px solid #eee;padding:12px 0;margin-bottom:16px}
+.market-bar{background:rgba(255,253,248,.56);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:18px}
 .market-bar .container{display:flex;gap:20px;overflow-x:auto}
 .market-item{min-width:140px;padding:4px 0}
 .market-item .name{font-size:0.75rem;color:#636e72;margin-bottom:2px}
@@ -48,15 +59,18 @@ body{
 /* 底部导航 */
 .bottom-nav{
   position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  background:#fff;
-  border-top:1px solid #eee;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(620px,calc(100% - 28px));
+  background:rgba(255,253,248,.96);
+  border:1px solid var(--line);
+  border-radius:9px;
   display:flex;
   z-index:100;
   padding:4px 0;
-  padding-bottom:env(safe-area-inset-bottom)
+  box-shadow:0 12px 32px rgba(56,48,38,.12);
+  backdrop-filter:blur(12px)
 }
 .nav-item{
   flex:1;
@@ -70,18 +84,20 @@ body{
 .nav-item .icon{font-size:1.2rem;display:block;margin-bottom:2px}
 .nav-item .label{font-size:0.7rem;color:#636e72}
 .nav-item.active .label{color:var(--primary);font-weight:600}
-.nav-item.active .icon{transform:scale(1.1)}
+.nav-item.active{background:#ede8de;border-radius:6px}
+.nav-item.active .icon{transform:translateY(-1px)}
 /* 内容区域 */
-.content{padding:12px 0 100px}
+.content{padding:12px 0 120px}
 .tab-page{display:none}
 .tab-page.active{display:block}
 /* 卡片通用 */
 .card{
-  background:#fff;
+  background:rgba(255,253,248,.8);
   border-radius:var(--radius);
   padding:20px;
   margin-bottom:14px;
-  box-shadow:0 2px 12px rgba(0,0,0,0.04)
+  border:1px solid var(--line);
+  box-shadow:none
 }
 .card-title{
   font-size:0.9rem;
@@ -95,13 +111,17 @@ body{
 .card-title .tip{font-size:0.7rem;font-weight:400;color:var(--gray);margin-left:auto}
 /* 引导横幅 */
 .guide-banner{
-  background:linear-gradient(135deg,#dfe6e9,#b2bec3);
+  background:#e9e4da;
   border-radius:var(--radius);
   padding:16px 20px;
   margin-bottom:14px;
   display:flex;
   align-items:center;
-  gap:12px
+  gap:12px;
+  border-left:3px solid var(--rust);
+  border-top:1px solid var(--line);
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line)
 }
 .guide-banner .g-icon{font-size:1.5rem}
 .guide-banner .g-text{font-size:0.85rem;color:var(--text);line-height:1.5}
@@ -109,11 +129,11 @@ body{
 /* 统计网格 */
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .stat-box{
-  background:#fff;
+  background:rgba(255,253,248,.75);
   border-radius:10px;
   padding:14px;
   text-align:center;
-  box-shadow:0 2px 8px rgba(0,0,0,0.03)
+  border:1px solid var(--line)
 }
 .stat-box .s-label{font-size:0.7rem;color:var(--gray);margin-bottom:4px}
 .stat-box .s-val{font-size:1.1rem;font-weight:700}
@@ -156,13 +176,14 @@ body{
 }
 /* 提示卡片 */
 .tip-card{
-  background:#fff3e0;
+  background:#f1ece2;
   border-radius:10px;
   padding:14px;
   margin-bottom:10px;
-  border-left:3px solid #fdcb6e
+  border:1px solid var(--line);
+  border-left:3px solid var(--rust)
 }
-.tip-card .t-title{font-weight:700;font-size:0.85rem;color:#e17055;margin-bottom:4px}
+.tip-card .t-title{font-weight:700;font-size:0.85rem;color:var(--rust);margin-bottom:4px}
 .tip-card .t-text{font-size:0.8rem;color:#636e72;line-height:1.6}
 /* 交易输入 */
 .trade-inputs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
@@ -170,12 +191,13 @@ body{
   flex:1;
   min-width:80px;
   padding:10px 12px;
-  border:1.5px solid #dfe6e9;
-  border-radius:8px;
+  border:1px solid var(--line);
+  border-radius:5px;
   font-size:0.85rem;
   background:#fff
 }
-.trade-inputs input:focus{outline:none;border-color:var(--primary)}
+.trade-inputs input:focus,.trade-inputs select:focus{outline:none;border-color:var(--primary)}
+.trade-inputs input[readonly]{background:#eee9df;color:#77756f}
 .btn-buy{
   background:var(--rise);
   color:#fff;
@@ -200,13 +222,14 @@ body{
   background:var(--primary);
   color:#fff;
   border:none;
-  border-radius:8px;
+  border-radius:5px;
   padding:10px 24px;
   font-weight:600;
   cursor:pointer;
   font-size:0.85rem;
   margin-top:8px
 }
+.btn-primary:hover,.btn-buy:hover,.btn-sell:hover{filter:brightness(.94)}
 /* 工具布局 */
 .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{
@@ -219,22 +242,27 @@ label{
 input.tool-input{
   width:100%;
   padding:8px 12px;
-  border:1.5px solid #dfe6e9;
-  border-radius:8px;
+  border:1px solid var(--line);
+  border-radius:5px;
   font-size:0.85rem;
   background:#fff
 }
 .result-val{font-size:1.5rem;font-weight:700;color:var(--primary);margin:8px 0}
 .result-label{font-size:0.75rem;color:var(--gray)}
+.form-error{font-size:.78rem;color:var(--fall);background:#f6e9e5;border-left:3px solid var(--fall);padding:9px 11px}
 .chart-box{width:100%;height:200px}
 /* 个人页 */
 .profile-card{text-align:center;padding:24px}
-.profile-card .avatar{font-size:3rem;margin-bottom:8px}
+.profile-card .avatar{
+  width:52px;height:52px;border-radius:50%;margin:0 auto 10px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--primary);color:#fff;font-size:.9rem;font-weight:700
+}
 .profile-card h3{font-size:1.1rem}
 .profile-card p{font-size:0.85rem;color:#636e72;margin-top:4px}
 .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .profile-stat{
-  background:#f8f9fa;
+  background:#f1ece2;
   border-radius:10px;
   padding:16px;
   text-align:center
@@ -243,6 +271,14 @@ input.tool-input{
 .profile-stat .ps-label{font-size:0.7rem;color:var(--gray);margin-top:2px}
 /* 移动端适配 */
 @media(max-width:600px){
+  .container{padding:0 14px}
+  .top-bar .back-link{display:none}
+  .bottom-nav{
+    bottom:0;width:100%;
+    border-left:0;border-right:0;border-bottom:0;border-radius:0;
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:none
+  }
   .stat-grid{grid-template-columns:repeat(2,1fr)}
   .tool-grid{grid-template-columns:1fr}
   .market-item{min-width:110px}
@@ -253,9 +289,13 @@ input.tool-input{
 <!-- 顶部栏 -->
 <div class="top-bar">
   <div class="container">
-    <div class="logo">📊 FinGuide <span>新手友好</span></div>
-    <div class="date">模拟交易 · 第 <span id="tradeDay">1</span> 日</div>
+    <a class="back-link" href="index.html">← 返回主页</a>
+    <div class="logo">FinGuide <span>教学模拟</span></div>
+    <div class="date">第 <span id="tradeDay">1</span> 个交易日</div>
   </div>
+</div>
+<div class="sim-notice">
+  <div class="container"><strong>模拟环境</strong>　页面行情、价格和收益均由教学算法生成，不是实时市场数据，也不构成投资建议。</div>
 </div>
 <!-- 大盘行情滚动 -->
 <div class="market-bar">
@@ -266,8 +306,8 @@ input.tool-input{
   <!-- 首页标签 -->
   <div class="tab-page active" id="page-home">
     <div class="guide-banner">
-      <div class="g-icon">🧭</div>
-      <div class="g-text"><strong>欢迎来到投资助手！</strong><br>零风险模拟A股交易平台，内置DCF、复利测算工具，学习金融投资基础。</div>
+      <div class="g-icon">FG</div>
+      <div class="g-text"><strong>从规则开始，而不是从预测开始。</strong><br>用模拟账户练习 A 股交易流程，再通过 DCF 与复利工具理解价格背后的假设。</div>
     </div>
     <div class="stat-grid" id="homeStats">
       <div class="stat-box"><div class="s-label">总资产</div><div class="s-val" id="hTotal">¥100,000</div></div>
@@ -276,26 +316,26 @@ input.tool-input{
       <div class="stat-box"><div class="s-label">收益率</div><div class="s-val" id="hReturn">0%</div></div>
     </div>
     <div class="tip-card">
-      <div class="t-title">💡 新手建议</div>
+      <div class="t-title">新手建议</div>
       <div class="t-text">优先配置多只蓝筹分散风险，不要一次性满仓，多观察几日股价波动再操作。</div>
     </div>
     <div class="card">
-      <div class="card-title">🔥 热门板块 <span class="tip">点击查看</span></div>
+      <div class="card-title">模拟板块 <span class="tip">教学数据</span></div>
       <div id="sectorList"></div>
     </div>
     <div class="card">
-      <div class="card-title">📰 投资小贴士</div>
+      <div class="card-title">投资小贴士</div>
       <div id="tipsList"></div>
     </div>
   </div>
   <!-- 行情交易标签 -->
   <div class="tab-page" id="page-market">
     <div class="card">
-      <div class="card-title">📋 自选行情 <span class="tip">点击个股下单</span></div>
+      <div class="card-title">模拟行情 <span class="tip">点击个股查看</span></div>
       <div id="stockList"></div>
     </div>
     <div class="card">
-      <div class="card-title">💰 模拟交易</div>
+      <div class="card-title">模拟交易</div>
       <div style="font-size:0.85rem;color:#636e72;margin-bottom:8px">已选: <strong id="selStock" style="color:var(--primary)">点击上方股票</strong></div>
       <div class="trade-inputs">
         <select id="tradeAction">
@@ -303,46 +343,46 @@ input.tool-input{
           <option value="sell">卖出</option>
         </select>
         <input type="number" id="tradeQty" placeholder="数量(股)" value="100" min="100">
-        <input type="number" id="tradePrice" placeholder="价格" step="0.01">
+        <input type="number" id="tradePrice" placeholder="模拟成交价" step="0.01" readonly>
       </div>
       <div style="display:flex;gap:10px">
         <button class="btn-buy" onclick="execTrade('buy')">买入</button>
         <button class="btn-sell" onclick="execTrade('sell')">卖出</button>
       </div>
-      <div id="tradeMsg" style="margin-top:8px;font-size:0.85rem;min-height:20px"></div>
+      <div id="tradeMsg" aria-live="polite" style="margin-top:8px;font-size:0.85rem;min-height:20px"></div>
     </div>
     <div class="tip-card">
-      <div class="t-title">📖 A股交易规则</div>
-      <div class="t-text">交易单位100股/手；T+1当日买入不可卖出；买卖收取万三佣金，卖出额外千一印花税。</div>
+      <div class="t-title">模拟 A 股规则</div>
+      <div class="t-text">交易单位100股/手；T+1当日买入不可卖出；模拟佣金按万三计算且最低5元，卖出额外收取千一印花税。</div>
     </div>
-    <button class="btn-primary" style="width:100%" onclick="nextDay()">⏩ 推进一个交易日</button>
+    <button class="btn-primary" style="width:100%" onclick="nextDay()">推进一个交易日</button>
   </div>
   <!-- 持仓组合标签 -->
   <div class="tab-page" id="page-portfolio">
     <div class="stat-grid" id="pfStats"></div>
     <div class="card">
-      <div class="card-title">📦 我的持仓</div>
+      <div class="card-title">我的持仓</div>
       <div id="holdingsList">
         <p style="color:var(--gray);font-size:0.85rem;text-align:center;padding:20px 0">还没有持仓哦～去行情页买入股票</p>
       </div>
     </div>
     <div class="card">
-      <div class="card-title">📈 净值走势</div>
+      <div class="card-title">模拟净值走势</div>
       <div id="navChart" class="chart-box"></div>
     </div>
     <div class="card">
-      <div class="card-title">📊 资产配置</div>
+      <div class="card-title">资产配置</div>
       <div id="allocChart" class="chart-box"></div>
     </div>
   </div>
   <!-- 金融工具标签 -->
   <div class="tab-page" id="page-tools">
     <div class="tip-card">
-      <div class="t-title">🧰 金融工具箱</div>
+      <div class="t-title">金融工具箱</div>
       <div class="t-text">DCF自由现金流估值模型测算个股内在价值；复利计算器测算长期定投收益。</div>
     </div>
     <div class="card">
-      <div class="card-title">📈 DCF 估值模型 <span class="tip">测算合理股价</span></div>
+      <div class="card-title">DCF 估值模型 <span class="tip">基于输入假设</span></div>
       <div class="tool-grid">
         <div>
           <label>年自由现金流(万元)</label>
@@ -366,7 +406,7 @@ input.tool-input{
       <div id="dcfChartBox" class="chart-box"></div>
     </div>
     <div class="card">
-      <div class="card-title">🧮 复利定投计算器 <span class="tip">长期收益测算</span></div>
+      <div class="card-title">复利定投计算器 <span class="tip">长期收益测算</span></div>
       <div class="tool-grid">
         <div>
           <label>初始本金(元)</label>
@@ -389,7 +429,7 @@ input.tool-input{
   <!-- 个人中心标签 -->
   <div class="tab-page" id="page-profile">
     <div class="card profile-card">
-      <div class="avatar">👩‍💼</div>
+      <div class="avatar">FG</div>
       <h3>金融科技模拟账户</h3>
       <p>模拟投资实训系统</p>
       <div class="profile-stats">
@@ -400,7 +440,7 @@ input.tool-input{
       </div>
     </div>
     <div class="tip-card">
-      <div class="t-title">📚 实训学习路径</div>
+      <div class="t-title">实训学习路径</div>
       <div class="t-text">
         阶段一：观察大盘与个股波动<br>
         阶段二：小额分仓试错交易<br>
@@ -409,21 +449,21 @@ input.tool-input{
       </div>
     </div>
     <div class="card">
-      <div class="card-title">📝 交易记录</div>
+      <div class="card-title">交易记录</div>
       <div id="journalList">
         <p style="color:var(--gray);font-size:0.85rem;text-align:center;padding:12px 0">暂无交易记录</p>
       </div>
     </div>
-    <button class="btn-primary" style="width:100%;background:var(--fall)" onclick="resetAll()">🔄 重置所有数据</button>
+    <button class="btn-primary" style="width:100%;background:var(--fall)" onclick="resetAll()">重置所有模拟数据</button>
   </div>
 </div>
 <!-- 底部导航 -->
 <div class="bottom-nav">
-  <button class="nav-item active" data-tab="home"><span class="icon">🏠</span><span class="label">首页</span></button>
-  <button class="nav-item" data-tab="market"><span class="icon">📊</span><span class="label">行情</span></button>
-  <button class="nav-item" data-tab="portfolio"><span class="icon">💼</span><span class="label">持仓</span></button>
-  <button class="nav-item" data-tab="tools"><span class="icon">🔧</span><span class="label">工具</span></button>
-  <button class="nav-item" data-tab="profile"><span class="icon">👤</span><span class="label">我的</span></button>
+  <button class="nav-item active" data-tab="home"><span class="icon">01</span><span class="label">首页</span></button>
+  <button class="nav-item" data-tab="market"><span class="icon">02</span><span class="label">行情</span></button>
+  <button class="nav-item" data-tab="portfolio"><span class="icon">03</span><span class="label">持仓</span></button>
+  <button class="nav-item" data-tab="tools"><span class="icon">04</span><span class="label">工具</span></button>
+  <button class="nav-item" data-tab="profile"><span class="icon">05</span><span class="label">我的</span></button>
 </div>
 <script>
 // 图表缓存，防止重复初始化泄漏
@@ -431,6 +471,11 @@ const chartIns = {nav:null,alloc:null,dcf:null,compound:null};
 function getChart(domId, key) {
   if(chartIns[key]) chartIns[key].dispose();
   const dom = document.getElementById(domId);
+  if(typeof echarts === 'undefined') {
+    dom.innerHTML = '<p class="form-error">图表组件未加载，数据计算仍可使用。</p>';
+    chartIns[key] = null;
+    return null;
+  }
   return chartIns[key] = echarts.init(dom);
 }
 // 安全读取本地存储，防止解析报错
@@ -443,9 +488,9 @@ function getStorage(key, def) {
   }
 }
 // 输入数值校验工具
-function checkNum(val, min, tip) {
+function checkNum(val, min, tip, targetId='dcfResult') {
   if(isNaN(val) || val < min) {
-    showTradeMsg(`${tip}不能小于${min}，请重新输入`, '#d63031');
+    document.getElementById(targetId).innerHTML = `<p class="form-error">${tip}不能小于${min}，请重新输入。</p>`;
     return null;
   }
   return val;
@@ -453,17 +498,18 @@ function checkNum(val, min, tip) {
 // 交易费率常量
 const COMMISSION_RATE = 0.0003;
 const STAMP_TAX_RATE = 0.001;
+const MIN_COMMISSION = 5;
 // 基础行情数据
 const INDICES = [
-  {name:'上证指数',val:3350.28,chg:0.62},
-  {name:'深证成指',val:11200.45,chg:-0.18},
-  {name:'创业板指',val:2280.63,chg:1.25},
-  {name:'科创50',val:980.15,chg:-0.45}
+  {name:'上证指数',val:3350.28,base:3350.28,chg:0.62},
+  {name:'深证成指',val:11200.45,base:11200.45,chg:-0.18},
+  {name:'创业板指',val:2280.63,base:2280.63,chg:1.25},
+  {name:'科创50',val:980.15,base:980.15,chg:-0.45}
 ];
 function updateIndices(){
   INDICES.forEach(i=>{
     i.val = Math.round((i.val + (Math.random()-0.48)*15)*100)/100;
-    i.chg = Math.round(((i.val-3300)/33 + Math.random()*0.2)*100)/100;
+    i.chg = Math.round((i.val-i.base)/i.base*100*100)/100;
   });
 }
 const STOCKS = [
@@ -478,13 +524,11 @@ const STOCKS = [
 ];
 const SECTORS = ['消费','银行','新能源','保险','半导体'];
 const TIPS = [
-  '不要把鸡蛋放在同一个篮子里——分散投资降低风险 🛡️',
-  '长期持有优质公司比频繁交易更容易赚钱 📈',
-  '投资前先用DCF估值测算合理股价 🧮',
-  '市场短期是投票机，长期是称重机 ⚖️',
-  '不要追涨杀跌，频繁操作容易亏损 🚫',
-  '预留30%现金等待低估机会 💰',
-  '先看懂商业模式再投资，不要只看K线 🏢'
+  '分散配置的目标是减少单一判断失误对组合的影响。',
+  '交易频率越高，佣金和错误决策的累积成本通常越明显。',
+  'DCF 的结果依赖增长率和折现率假设，不能脱离情景讨论。',
+  '先理解商业模式，再判断价格是否合理。',
+  '保留现金意味着保留选择权，而不是错过每一个机会。'
 ];
 // 全局状态读取
 let day = parseInt(getStorage('fg_day', 1));
@@ -541,7 +585,7 @@ function nextDay(){
   renderAll();
   document.getElementById('tradeDay').textContent = day;
   document.querySelector('[data-tab="market"]').click();
-  showTradeMsg(`⏩ 已切换至第 ${day} 个交易日`, '#0984e3');
+  showTradeMsg(`已切换至第 ${day} 个交易日`, '#315d55');
 }
 // 交易提示3秒自动消失
 function showTradeMsg(msg, color){
@@ -561,14 +605,15 @@ function execTrade(dir) {
   }
   const stock = STOCKS.find(x => x.code === code);
   const qty = parseInt(document.getElementById('tradeQty').value);
-  const price = parseFloat(document.getElementById('tradePrice').value) || stock.price;
+  const price = stock.price;
+  document.getElementById('tradePrice').value = price.toFixed(2);
   // 100股一手校验
   if(!qty || qty <= 0 || qty % 100 !== 0) {
     showTradeMsg('A股必须100股起购，请输入100整数倍', '#d63031');
     return;
   }
   const nominal = qty * price;
-  const commission = nominal * COMMISSION_RATE;
+  const commission = Math.max(nominal * COMMISSION_RATE, MIN_COMMISSION);
   if(dir === 'buy'){
     const totalCost = nominal + commission;
     if(totalCost > cash) {
@@ -583,11 +628,11 @@ function execTrade(dir) {
     h.avgCost = (h.avgCost * h.qty + nominal) / (h.qty + qty);
     h.qty += qty;
     h.currentPrice = price;
-    todayBuyStockCodes.push(code);
+    if(!todayBuyStockCodes.includes(code)) todayBuyStockCodes.push(code);
     journal.unshift({
       type:'buy',name:stock.name,code,qty,price,day,time:new Date().toLocaleString()
     });
-    showTradeMsg(`✅ 买入${stock.name}${qty}股，成交价${price.toFixed(2)}`, '#00b894');
+    showTradeMsg(`买入${stock.name}${qty}股，模拟成交价${price.toFixed(2)}`, '#2f7d63');
   } else {
     // T+1拦截当日买入个股
     if(todayBuyStockCodes.includes(code)){
@@ -609,7 +654,7 @@ function execTrade(dir) {
     journal.unshift({
       type:'sell',name:stock.name,code,qty,price,day,pnl,time:new Date().toLocaleString()
     });
-    showTradeMsg(`✅ 卖出${stock.name}${qty}股，盈亏${pnl>=0?'+':''}${pnl.toFixed(2)}`, '#00b894');
+    showTradeMsg(`卖出${stock.name}${qty}股，模拟盈亏${pnl>=0?'+':''}${pnl.toFixed(2)}`, '#2f7d63');
   }
   navHist.push(Math.round(getTotalAssets()));
   save();
@@ -632,7 +677,7 @@ function calcDCF(){
   const shares = checkNum(parseFloat(document.getElementById('dcf_s').value), 1, '总股本');
   if([fcf,g,r,y,tg,shares].some(v=>v===null)) return;
   if(r <= tg) {
-    showTradeMsg('折现率必须大于永续增长率', '#d63031');
+    document.getElementById('dcfResult').innerHTML = '<p class="form-error">折现率必须大于永续增长率，否则终值不成立。</p>';
     return;
   }
   let pv = 0;
@@ -645,35 +690,38 @@ function calcDCF(){
     pv += cf / Math.pow(rRate + 1, i);
   }
   const terminal = cf * (1 + tgRate) / (rRate - tgRate);
-  const ev = pv + terminal / Math.pow(rRate + 1, y);
+  const terminalPV = terminal / Math.pow(rRate + 1, y);
+  const ev = pv + terminalPV;
   const perShare = ev / (shares * 10000);
+  const terminalRatio = terminalPV / ev * 100;
   // 渲染结果
   document.getElementById('dcfResult').innerHTML = `
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
     <div><div class="result-label">企业总价值</div><div class="result-val" style="font-size:1.1rem">¥${(ev/10000).toFixed(0)}万</div></div>
     <div><div class="result-label">每股内在价值</div><div class="result-val" style="font-size:1.3rem;color:var(--rise)">¥${perShare.toFixed(2)}</div></div>
-    <div><div class="result-label">终值占估值</div><div class="result-val" style="font-size:1.1rem">${(terminal/ev*100).toFixed(0)}%</div></div>
-  </div>`;
+    <div><div class="result-label">终值占估值</div><div class="result-val" style="font-size:1.1rem">${terminalRatio.toFixed(0)}%</div></div>
+  </div>
+  <p style="font-size:.74rem;color:var(--gray);margin-top:10px">结果完全基于当前输入假设，不代表市场合理价格。${terminalRatio>80?' 当前终值占比较高，估值对永续增长率较敏感。':''}</p>`;
   // 绘制现金流柱状图
   const chart = getChart('dcfChartBox', 'dcf');
   const dataArr = [];
   for(let i=0;i<=y;i++){
     dataArr.push(Math.round(fcf * Math.pow(1+gRate, i)));
   }
-  chart.setOption({
+  if(chart) chart.setOption({
     backgroundColor:'transparent',
     grid:{left:'3%',right:'3%',bottom:'3%',top:'3%',containLabel:true},
     xAxis:{type:'category',data:Array.from({length:y+1},(_,i)=>`第${i}年`),axisLabel:{fontSize:10}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:'#eee'}}},
-    series:[{type:'bar',data:dataArr,itemStyle:{color:'#0984e3'},barMaxWidth:30}]
+    series:[{type:'bar',data:dataArr,itemStyle:{color:'#315d55'},barMaxWidth:30}]
   },true);
 }
 // 复利计算器
 function calcCompound(){
-  const principal = checkNum(parseFloat(document.getElementById('cp_p').value), 0, '初始本金');
-  const monthlyAdd = checkNum(parseFloat(document.getElementById('cp_m').value), 0, '每月定投');
-  const yearRate = checkNum(parseFloat(document.getElementById('cp_r').value), 0, '年化收益率');
-  const years = checkNum(parseInt(document.getElementById('cp_y').value), 1, '投资年限');
+  const principal = checkNum(parseFloat(document.getElementById('cp_p').value), 0, '初始本金', 'cpResult');
+  const monthlyAdd = checkNum(parseFloat(document.getElementById('cp_m').value), 0, '每月定投', 'cpResult');
+  const yearRate = checkNum(parseFloat(document.getElementById('cp_r').value), 0, '年化收益率', 'cpResult');
+  const years = checkNum(parseInt(document.getElementById('cp_y').value), 1, '投资年限', 'cpResult');
   if([principal,monthlyAdd,yearRate,years].some(v=>v===null)) return;
   const monthRate = yearRate / 100 / 12;
   const totalMonth = years * 12;
@@ -696,19 +744,19 @@ function calcCompound(){
   const step = Math.max(1, Math.floor(totalMonth / 8));
   const showData = dataArr.filter((_,i)=>i%step===0);
   const xLabel = showData.map((_,idx)=>`第${(idx*step/12)|0}年`);
-  chart.setOption({
+  if(chart) chart.setOption({
     backgroundColor:'transparent',
     grid:{left:'3%',right:'3%',bottom:'3%',top:'3%',containLabel:true},
     xAxis:{type:'category',data:xLabel,axisLabel:{fontSize:10}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:'#eee'}}},
     series:[{
-      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#00b894'},
+      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#2f7d63'},
       areaStyle:{
         color:{
           type:'linear',x:0,y:0,x2:0,y2:1,
           colorStops:[
-            {offset:0,color:'rgba(0,184,148,0.2)'},
-            {offset:1,color:'rgba(0,184,148,0)'}
+            {offset:0,color:'rgba(47,125,99,0.18)'},
+            {offset:1,color:'rgba(47,125,99,0)'}
           ]
         }
       },
@@ -782,6 +830,12 @@ function renderAll(){
       </div>
     </div>`
   }).join('');
+  const selectedCode = localStorage.getItem('fg_selStock');
+  const selectedStock = STOCKS.find(s=>s.code===selectedCode);
+  if(selectedStock){
+    document.getElementById('selStock').textContent = `${selectedStock.name} ¥${selectedStock.price.toFixed(2)}`;
+    document.getElementById('tradePrice').value = selectedStock.price.toFixed(2);
+  }
   // 持仓页顶部统计
   document.getElementById('pfStats').innerHTML = `
     <div class="stat-box"><div class="s-label">总资产</div><div class="s-val">¥${totalAsset.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}</div></div>
@@ -813,15 +867,15 @@ function renderAll(){
   }
   // 净值曲线图表
   const navChart = getChart('navChart', 'nav');
-  navChart.setOption({
+  if(navChart) navChart.setOption({
     backgroundColor:'transparent',
     grid:{left:'3%',right:'3%',bottom:'3%',top:'3%',containLabel:true},
     xAxis:{type:'category',data:navHist.map((_,i)=>`${i+1}日`),axisLabel:{fontSize:9,color:'#b2bec3'}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:'#f5f6fa'}},axisLabel:{fontSize:9,color:'#b2bec3'}},
     series:[{
-      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#0984e3'},
+      type:'line',smooth:true,showSymbol:false,lineStyle:{width:2,color:'#315d55'},
       areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[
-        {offset:0,color:'rgba(9,132,227,0.15)'},{offset:1,color:'rgba(9,132,227,0)'}
+        {offset:0,color:'rgba(49,93,85,0.14)'},{offset:1,color:'rgba(49,93,85,0)'}
       ]}},
       data:navHist
     }]
@@ -833,7 +887,7 @@ function renderAll(){
   });
   if(pieData.length === 1) pieData = [{name:'现金',value:1}];
   const allocChart = getChart('allocChart', 'alloc');
-  allocChart.setOption({
+  if(allocChart) allocChart.setOption({
     backgroundColor:'transparent',
     tooltip:{trigger:'item',formatter:'{b}: {c}元'},
     series:[{
@@ -841,15 +895,16 @@ function renderAll(){
       label:{color:'#636e72',fontSize:10},
       labelLine:{lineStyle:{color:'#dfe6e9'}},
       data:pieData,
-      color:['#00b894','#0984e3','#fdcb6e','#d63031','#6c5ce7','#e17055','#00cec9']
+      color:['#315d55','#a34c39','#b78a3e','#6d7d77','#8e6b55','#4f6770','#9a8065']
     }]
   },true);
   // 个人页面数据
   document.getElementById('pfDay').textContent = `第 ${day} 日`;
   const totalTrade = journal.length;
+  const sellTrades = journal.filter(item=>item.type==='sell');
+  const winCount = sellTrades.filter(item=>item.pnl > 0).length;
   document.getElementById('pfTrades').textContent = totalTrade;
-  const winCount = journal.filter(item=>item.type==='sell' && item.pnl > 0).length;
-  document.getElementById('pfWinRate').textContent = totalTrade > 0 ? `${(winCount / totalTrade * 100).toFixed(0)}%` : '-';
+  document.getElementById('pfWinRate').textContent = sellTrades.length > 0 ? `${(winCount / sellTrades.length * 100).toFixed(0)}%` : '-';
   document.getElementById('pfLevel').textContent = totalTrade < 3 ? '入门' : totalTrade < 10 ? '进阶' : '熟手';
   // 交易日志
   if(journal.length === 0){
