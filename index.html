@@ -6,284 +6,392 @@
 <title>严嘉琪 | 金融科技 · 数据 · 公益实践</title>
 <meta name="description" content="严嘉琪的个人项目主页：金融科技、数据分析、商业研究、公益实践与 FinGuide 投资工具。">
 <style>
+:root{
+  --bg:#f4f1e9;
+  --paper:rgba(255,253,248,.74);
+  --ink:#25292a;
+  --muted:#747977;
+  --faint:#a4a7a3;
+  --line:#d7d0c4;
+  --rust:#a34c39;
+  --green:#315d55;
+}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8;color:#3d3d3d;background:#fafaf8}
-.container{max-width:960px;margin:0 auto;padding:0 28px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.75;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:radial-gradient(#7a6a55 .55px,transparent .55px);
+  background-size:5px 5px;
+  z-index:-1;
+}
+a{color:inherit;text-decoration:none}
+.container{width:min(1180px,calc(100% - 48px));margin:0 auto}
 
-nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(250,250,248,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #eeeae3}
-nav .container{display:flex;justify-content:space-between;align-items:center;height:56px}
-nav .logo{font-weight:600;color:#3d3d3d;letter-spacing:1px}
-nav ul{list-style:none;display:flex;gap:28px}
-nav ul li a{color:#8a8a8a;text-decoration:none;font-size:0.85rem;transition:color .2s}
-nav ul li a:hover{color:#c17a5d}
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(244,241,233,.9);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(89,77,62,.12);
+}
+nav .container{display:flex;align-items:center;justify-content:space-between;min-height:58px;gap:24px}
+.brand{font-size:.78rem;letter-spacing:.17em;font-weight:700;color:#4a4844;white-space:nowrap}
+.brand span{color:var(--rust)}
+.nav-links{display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:.76rem;color:#777974;white-space:nowrap;transition:color .2s}
+.nav-links a:hover{color:var(--rust)}
 
-.hero{padding:140px 0 80px;background:#fafaf8}
-.hero-inner{display:grid;grid-template-columns:220px 1fr;gap:56px;align-items:center}
-.portrait{width:210px;height:250px;border-radius:8px;overflow:hidden;background:#eeeae3;box-shadow:0 18px 46px rgba(61,61,61,.13)}
+.page{
+  display:grid;
+  grid-template-columns:235px minmax(0,1fr);
+  gap:76px;
+  padding-top:74px;
+  padding-bottom:90px;
+}
+.sidebar{position:sticky;top:92px;align-self:start}
+.portrait{
+  width:100%;aspect-ratio:4/4.8;overflow:hidden;
+  background:#e8e2d7;border-radius:8px;
+  box-shadow:0 16px 38px rgba(56,48,38,.13);
+}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block}
-.hero h1{font-size:2.8rem;font-weight:300;color:#3d3d3d;margin-bottom:6px;letter-spacing:4px}
-.hero .tagline{font-size:1rem;color:#c17a5d;font-weight:500;letter-spacing:3px;margin-bottom:20px}
-.hero .sub{color:#8a8a8a;font-size:0.9rem;max-width:480px;margin:0 auto 32px;line-height:1.9}
-.hero .sub{margin-left:0}.hero .actions{display:flex;gap:12px;justify-content:flex-start}
-.btn{display:inline-block;padding:10px 28px;border-radius:4px;font-size:0.85rem;font-weight:500;text-decoration:none;transition:all .2s;letter-spacing:1px}
-.btn-primary{background:#3d3d3d;color:#fff}.btn-primary:hover{background:#555}
-.btn-outline{color:#8a8a8a;border:1px solid #ddd8d0}.btn-outline:hover{color:#c17a5d;border-color:#c17a5d}
+.sidebar h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:2rem;font-weight:600;letter-spacing:.04em;margin:22px 0 2px}
+.latin{font-size:.72rem;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+.profile-note{margin-top:18px;font-size:.82rem;color:var(--muted)}
+.profile-note strong{color:var(--green);font-weight:600}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.socials a{
+  border:1px solid var(--line);border-radius:5px;
+  padding:8px 10px;text-align:center;font-size:.72rem;
+  background:rgba(255,253,248,.52);transition:.2s;
+}
+.socials a:hover{border-color:var(--rust);color:var(--rust);background:rgba(255,253,248,.86)}
+.availability{
+  margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:.74rem;color:var(--faint);line-height:1.7;
+}
 
-section{padding:72px 0}
-section.alt{background:#fff}
-.section-title{font-size:0.75rem;font-weight:600;letter-spacing:3px;color:#c17a5d;margin-bottom:6px;text-transform:uppercase}
-h2{font-size:1.6rem;font-weight:400;color:#3d3d3d;margin-bottom:36px}
-.divider{width:32px;height:2px;background:#ddd8d0;margin:4px 0 28px}
+.main-column{min-width:0}
+.lead{padding:2px 0 58px;border-top:2px solid var(--rust)}
+.eyebrow{
+  margin-top:28px;color:var(--rust);font-size:.74rem;
+  letter-spacing:.13em;font-weight:600;
+}
+.lead h2{
+  font-family:"Songti SC","STSong","SimSun",serif;
+  max-width:760px;font-size:2.35rem;line-height:1.45;
+  font-weight:500;letter-spacing:.02em;margin:20px 0 20px;
+}
+.lead p{max-width:720px;color:var(--muted);font-size:.95rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:8px 18px;border-radius:4px;
+  border:1px solid var(--line);font-size:.78rem;font-weight:600;
+  transition:.2s;
+}
+.button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.button:hover{transform:translateY(-1px);border-color:var(--rust);color:var(--rust)}
+.button.primary:hover{background:#3c4140;color:#fff}
 
-.about-text p{color:#6a6a6a;margin-bottom:14px;font-size:0.95rem}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px}
-.info-block{background:#fafaf8;border:1px solid #eeeae3;border-radius:6px;padding:24px}
-.info-block h4{font-size:0.85rem;font-weight:600;color:#3d3d3d;margin-bottom:12px;letter-spacing:1px}
-.info-block ul{list-style:none}
-.info-block ul li{padding:5px 0;color:#6a6a6a;font-size:0.88rem;border-bottom:1px solid #f0ede7}
-.info-block ul li:last-child{border-bottom:none}
-.highlight{color:#c17a5d;font-weight:600}
+.section{padding:52px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+.section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:28px}
+.section-index{font-size:.68rem;color:var(--faint);letter-spacing:.16em}
+.section h3{
+  font-family:"Songti SC","STSong","SimSun",serif;
+  font-size:1.45rem;font-weight:500;letter-spacing:.03em;
+}
+.about-copy{max-width:780px;color:#606663;font-size:.92rem}
+.about-copy p+p{margin-top:14px}
+.facts{
+  display:grid;grid-template-columns:1fr 1fr;gap:34px;
+  margin-top:34px;padding-top:28px;border-top:1px solid var(--line);
+}
+.fact h4{font-size:.72rem;letter-spacing:.12em;color:var(--rust);margin-bottom:10px}
+.fact p,.fact li{font-size:.84rem;color:var(--muted)}
+.fact ul{list-style:none}
+.fact li{padding:4px 0;border-bottom:1px solid rgba(215,208,196,.55)}
+.fact li:last-child{border-bottom:0}
 
-.skills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.skill{background:#fafaf8;border:1px solid #eeeae3;border-radius:6px;padding:20px 14px;text-align:center}
-.skill .name{font-size:0.85rem;font-weight:500;color:#3d3d3d;margin-top:4px}
-.skill .desc{font-size:0.75rem;color:#aaa5a0;margin-top:2px}
+.project-list{border-top:1px solid var(--line)}
+.project{
+  display:grid;grid-template-columns:145px minmax(0,1fr);
+  gap:28px;padding:25px 0;border-bottom:1px solid var(--line);
+}
+.project-meta{font-size:.73rem;color:var(--faint);line-height:1.7}
+.project-meta strong{display:block;color:var(--rust);font-weight:600}
+.project h4{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:7px}
+.project p{font-size:.86rem;color:var(--muted);max-width:720px}
+.project a{display:inline-block;margin-top:9px;font-size:.78rem;color:var(--rust);font-weight:600}
+.tags{margin-top:11px;display:flex;gap:6px;flex-wrap:wrap}
+.tags span{
+  font-size:.66rem;color:#6f736f;border:1px solid var(--line);
+  border-radius:3px;padding:2px 7px;background:rgba(255,253,248,.38);
+}
 
-.project-grid{display:grid;gap:14px}
-.project-card{background:#fafaf8;border:1px solid #eeeae3;border-radius:6px;padding:24px}
-.project-card h3{font-size:1rem;font-weight:600;color:#3d3d3d;margin-bottom:2px}
-.project-card .meta{font-size:0.78rem;color:#aaa5a0;margin-bottom:10px}
-.project-card p{font-size:0.9rem;color:#6a6a6a;line-height:1.75}
-.p-tag{display:inline-block;font-size:0.68rem;color:#c17a5d;background:#f7f0eb;padding:2px 10px;border-radius:3px;margin:0 4px 6px 0}
-.portfolio-link{display:inline-block;margin-top:12px;color:#c17a5d;font-size:0.82rem;font-weight:600;text-decoration:none}
-.portfolio-link:hover{text-decoration:underline}
+.timeline{border-left:1px solid var(--line);margin-left:9px}
+.timeline-item{position:relative;padding:0 0 30px 28px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{
+  content:"";position:absolute;left:-4px;top:6px;
+  width:7px;height:7px;border-radius:50%;background:var(--rust);
+}
+.timeline-date{font-size:.7rem;letter-spacing:.08em;color:var(--faint);margin-bottom:5px}
+.timeline-item h4{font-size:.95rem;font-weight:600;margin-bottom:5px}
+.timeline-item p{font-size:.84rem;color:var(--muted);max-width:720px}
+.honor-line{
+  margin-top:28px;padding:16px 18px;border:1px solid var(--line);
+  background:rgba(255,253,248,.48);border-radius:5px;
+  color:#5f6461;font-size:.82rem;
+}
 
-.campus-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.campus-card{background:#fafaf8;border:1px solid #eeeae3;border-radius:6px;padding:20px}
-.campus-card h4{font-size:0.9rem;font-weight:600;color:#3d3d3d;margin-bottom:2px}
-.campus-card .meta{font-size:0.75rem;color:#aaa5a0;margin-bottom:8px}
-.campus-card p{font-size:0.85rem;color:#6a6a6a}
+.skills{
+  display:grid;grid-template-columns:145px minmax(0,1fr);
+  gap:0 28px;border-top:1px solid var(--line);
+}
+.skill-row{display:contents}
+.skill-row dt,.skill-row dd{padding:13px 0;border-bottom:1px solid var(--line);font-size:.82rem}
+.skill-row dt{color:var(--faint)}
+.skill-row dd{color:var(--muted)}
 
-.contact-section{text-align:center}
-.contact-section p{color:#8a8a8a;font-size:0.9rem;margin-bottom:20px}
-.contact-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.contact-section a{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border:1px solid #ddd8d0;border-radius:4px;text-decoration:none;color:#6a6a6a;font-size:0.85rem;transition:all .2s}
-.contact-section a:hover{color:#c17a5d;border-color:#c17a5d}
+.contact-box{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:32px;padding-top:8px;
+}
+.contact-box p{max-width:520px;color:var(--muted);font-size:.9rem}
+.contact-links{display:flex;gap:9px;flex-wrap:wrap}
+.contact-links a{
+  font-size:.76rem;padding:8px 13px;border:1px solid var(--line);
+  border-radius:4px;background:rgba(255,253,248,.5);
+}
+.contact-links a:hover{border-color:var(--rust);color:var(--rust)}
+footer{
+  border-top:1px solid var(--line);padding:22px 0 34px;
+  color:var(--faint);font-size:.68rem;
+}
+footer .container{display:flex;justify-content:space-between;gap:20px}
 
-footer{text-align:center;padding:32px 0;border-top:1px solid #eeeae3;color:#bbb6b0;font-size:0.8rem}
-
-@media(max-width:768px){
-nav .container{padding:0 16px;gap:14px}
-nav .logo{flex-shrink:0}
-nav ul{gap:12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-nav ul::-webkit-scrollbar{display:none}
-nav ul li{flex-shrink:0}
-nav ul li a{font-size:0.74rem;white-space:nowrap}
-.hero h1{font-size:2rem;letter-spacing:2px}
-.hero-inner{grid-template-columns:1fr;gap:30px;text-align:center}
-.hero .sub{margin:0 auto 28px}
-.hero .actions{justify-content:center}
-.portrait{width:170px;height:204px;margin:0 auto}
-.info-grid,.campus-grid{grid-template-columns:1fr}
-.skills-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .container{width:min(100% - 32px,760px)}
+  .page{grid-template-columns:1fr;gap:44px;padding-top:34px}
+  .sidebar{position:static;display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:center}
+  .portrait{width:112px;aspect-ratio:4/4.8}
+  .sidebar h1{font-size:1.55rem;margin:0 0 1px}
+  .sidebar .profile-note{margin-top:8px}
+  .socials{grid-column:2;grid-template-columns:repeat(4,auto);margin-top:0}
+  .socials a{padding:5px 8px;font-size:.66rem}
+  .availability{grid-column:2;margin-top:0;padding-top:10px}
+  .lead h2{font-size:1.85rem}
+  .facts{grid-template-columns:1fr}
+  .project{grid-template-columns:1fr;gap:8px}
+  .skills{grid-template-columns:105px 1fr;gap:0 18px}
+  .contact-box{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:620px){
+  nav .container{padding:0;gap:14px}
+  .nav-links{gap:14px}
+  .page{padding-top:28px}
+  .sidebar{grid-template-columns:94px 1fr;gap:16px}
+  .portrait{width:94px}
+  .socials{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}
+  .availability{grid-column:1/-1}
+  .lead{padding-top:0}
+  .lead h2{font-size:1.58rem;line-height:1.5;margin-top:16px}
+  .lead p{font-size:.88rem}
+  .section{padding:42px 0}
+  .skills{grid-template-columns:86px 1fr;gap:0 14px}
+  .skill-row dt,.skill-row dd{font-size:.78rem}
+  footer .container{flex-direction:column;gap:4px}
+}
 </style>
 </head>
 <body>
 
 <nav>
-<div class="container">
-<div class="logo">Jiaqi</div>
-<ul>
-<li><a href="#about">About</a></li>
-<li><a href="#practice">公益</a></li>
-<li><a href="#projects">Projects</a></li>
-<li><a href="portfolio.pdf" target="_blank" rel="noopener">作品集</a></li>
-<li><a href="#contact">Contact</a></li>
-<li><a href="finsim.html" target="_blank">投资</a></li>
-</ul>
-</div>
+  <div class="container">
+    <a class="brand" href="#">严<span>嘉琪</span> / JIAQI</a>
+    <div class="nav-links">
+      <a href="#about">关于</a>
+      <a href="#projects">项目</a>
+      <a href="#practice">公益</a>
+      <a href="#skills">技能</a>
+      <a href="portfolio.pdf" target="_blank" rel="noopener">作品集</a>
+      <a href="finsim.html">FinGuide</a>
+      <a href="#contact">联系</a>
+    </div>
+  </div>
 </nav>
 
-<section class="hero">
-<div class="container">
-<div class="hero-inner">
-<div class="portrait"><img src="assets/portrait.png" alt="严嘉琪个人照片"></div>
-<div>
-<h1>严嘉琪</h1>
-<p class="tagline">金融科技 · 数据分析 · 公益实践</p>
-<p class="sub">深圳大学 · 金融科技 · 大三 · GPA 3.66/4.5 · 专业前 25% · 志愿服务 240 小时<br>关注数据如何支持金融决策，也关注技术如何服务真实的人与社会议题。</p>
-<div class="actions">
-<a href="#projects" class="btn btn-primary">查看项目</a>
-<a href="portfolio.pdf" target="_blank" rel="noopener" class="btn btn-outline">下载项目作品集</a>
-</div>
-</div>
-</div>
-</div>
-</section>
+<div class="container page">
+  <aside class="sidebar">
+    <div class="portrait"><img src="assets/portrait.png" alt="严嘉琪个人照片"></div>
+    <div>
+      <h1>严嘉琪</h1>
+      <div class="latin">Jiaqi Yan · Shenzhen</div>
+      <p class="profile-note">深圳大学 · 金融科技 · 大三<br><strong>GPA 3.66 / 4.5 · 专业前 25%</strong></p>
+      <div class="socials">
+        <a href="mailto:487475847@qq.com">Email</a>
+        <a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://github.com/Jessica17777" target="_blank" rel="noopener">GitHub</a>
+        <a href="finsim.html">FinGuide</a>
+      </div>
+      <p class="availability">关注金融科技、数据分析、商业研究与社会价值方向。<br>2027 寒假可全职实习。</p>
+    </div>
+  </aside>
 
-<section id="about">
-<div class="container">
-<p class="section-title">About</p>
-<h2>关于我</h2>
-<div class="divider"></div>
-<div class="about-text">
-<p>我叫严嘉琪，就读于深圳大学金融科技专业，目前大三，<span class="highlight">GPA 3.66/4.5，专业前 25%</span>。金融、经济与投资管理相关课程均为 A+。</p>
-<p>我的兴趣不局限于投资本身，也在于用数据理解商业问题、用研究支持判断，并把分析结果转化为可执行的方案。我独立完成过客户响应预测、投资价值研究和推荐系统项目。</p>
-<p>同时，我长期参与公益传播和志愿服务，过去一年累计服务 240 小时。担任志愿者联合会宣传部部长和鲜花义卖活动负责人，让我形成了内容传播、跨部门沟通和现场统筹能力。</p>
-<p><span class="highlight">正在寻找金融科技、数据分析、商业研究与社会价值相关实习机会。</span></p>
-</div>
-<div class="info-grid">
-<div class="info-block">
-<h4>📖 教育</h4>
-<ul>
-<li>深圳大学 · 金融科技学院 · 2024–至今</li>
-<li>GPA 3.66/4.5 · 专业前 25%</li>
-<li>公司金融 A+ · 金融学 A+ · 微观经济学 A+</li>
-<li>宏观经济学 A+ ·投资管理 100 分 A+</li>
-<li>管理学原理 A ·商务英语 A </li>
-<li>英语 CET-6</li>
-</ul>
-</div>
-<div class="info-block">
-<h4>🌿 校园经历</h4>
-<ul>
-<li>志愿者联合会宣传部部长<br><span style="font-size:0.8rem;color:#aaa5a0;">审核推文 30+ 篇 · 单篇最高阅读 4900+</span></li>
-<li>“荔园传馨，花香传情”鲜花义卖活动负责人<br><span style="font-size:0.8rem;color:#aaa5a0;">4天筹款 32,528.80 元 · 获校级官方平台报道 2 次</span></li>
-<li>多场景志愿服务<br><span style="font-size:0.8rem;color:#aaa5a0;">社区环保 · 图书馆 · 车站引导 · APEC赛会 · 累计240小时</span></li>
-<li>公益之星三等奖 · 优秀学生干部三等奖 · 校级优秀学生骨干</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
+  <main class="main-column">
+    <header class="lead">
+      <div class="eyebrow">金融科技 / 数据分析 / 公益实践</div>
+      <h2>用数据理解商业，用研究支持判断，也把想法推进到真实场景。</h2>
+      <p>我关注数据分析如何改善金融决策，也关心技术如何服务具体的人与社会议题。项目之外，我长期参与公益传播、活动策划和志愿者组织。</p>
+      <div class="actions">
+        <a class="button primary" href="#projects">查看项目</a>
+        <a class="button" href="portfolio.pdf" target="_blank" rel="noopener">下载项目作品集</a>
+      </div>
+    </header>
 
-<section id="skills" class="alt">
-<div class="container">
-<p class="section-title">Skills</p>
-<h2>技能</h2>
-<div class="divider"></div>
-<div class="skills-grid">
-<div class="skill"><div style="font-size:1.3rem">🏦</div><div class="name">金融分析</div><div class="desc">公司金融 · 估值 · 建模</div></div>
-<div class="skill"><div style="font-size:1.3rem">🐍</div><div class="name">Python</div><div class="desc">数据清洗 · 基础建模</div></div>
-<div class="skill"><div style="font-size:1.3rem">📊</div><div class="name">R</div><div class="desc">ggplot2 · dplyr · 统计</div></div>
-<div class="skill"><div style="font-size:1.3rem">🗃️</div><div class="name">SQL</div><div class="desc">数据查询 · 多表关联</div></div>
-<div class="skill"><div style="font-size:1.3rem">📈</div><div class="name">Excel</div><div class="desc">透视表 · 分析</div></div>
-<div class="skill"><div style="font-size:1.3rem">🔍</div><div class="name">金融工具</div><div class="desc">iFinD · 巨潮资讯</div></div>
-<div class="skill"><div style="font-size:1.3rem">💻</div><div class="name">C++</div><div class="desc">基础编程</div></div>
-<div class="skill"><div style="font-size:1.3rem">📋</div><div class="name">数据可视化</div><div class="desc">图表 · 分析报告</div></div>
-<div class="skill"><div style="font-size:1.3rem">🤝</div><div class="name">项目与公益</div><div class="desc">活动策划 · 内容传播 · 组织协调</div></div>
-</div>
-</div>
-</section>
+    <section id="about" class="section">
+      <div class="section-head"><span class="section-index">01</span><h3>关于</h3></div>
+      <div class="about-copy">
+        <p>我目前就读于深圳大学金融科技专业，金融、经济与投资管理相关课程均取得 A+。相比于只停留在概念分析，我更喜欢把问题拆成可以验证的指标，再用数据和文档把结论表达清楚。</p>
+        <p>我做过推荐系统、银行客户响应预测和北交所公司价值分层，也独立开发了用于模拟 A 股交易与投资分析的工具。不同项目让我逐渐形成了从数据清理、模型比较到业务解释的工作方式。</p>
+        <p>我也持续参与公益。过去一年累计志愿服务 240 小时，担任志愿者联合会宣传部部长和鲜花义卖活动负责人，负责内容审核、活动策划、跨部门沟通和现场协调。</p>
+      </div>
+      <div class="facts">
+        <div class="fact">
+          <h4>教育背景</h4>
+          <p>深圳大学 · 金融科技学院<br>2024.09–2028.07（预计）</p>
+          <ul>
+            <li>GPA 3.66 / 4.5 · 专业前 25%</li>
+            <li>公司金融、金融学、投资管理 A+</li>
+            <li>CET-6</li>
+          </ul>
+        </div>
+        <div class="fact">
+          <h4>实践与荣誉</h4>
+          <ul>
+            <li>志愿者联合会宣传部部长</li>
+            <li>鲜花义卖活动负责人</li>
+            <li>公益之星三等奖</li>
+            <li>优秀学生干部三等奖</li>
+            <li>2025年度优秀学生骨干</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-<section id="projects">
-<div class="container">
-<p class="section-title">Projects</p>
-<h2>项目经历</h2>
-<div class="divider"></div>
-<div class="project-grid">
+    <section id="projects" class="section">
+      <div class="section-head"><span class="section-index">02</span><h3>项目</h3></div>
+      <div class="project-list">
+        <article class="project">
+          <div class="project-meta"><strong>2026.09–2026.11</strong>小组项目<br>项目成员</div>
+          <div>
+            <h4>电影 Top-10 推荐系统</h4>
+            <p>基于 MovieLens 1M 数据，使用 1,000 名用户和 167,417 条评分，比较 Popularity、MF、NeuralMF、FM、DeepFM 与 LightGCN。验证集选型并进行多种子测试，LightGCN 最终 NDCG@10 为 0.2109，MF 为 0.1784。</p>
+            <div class="tags"><span>Python</span><span>PyTorch</span><span>LightGCN</span><span>NDCG@10</span></div>
+          </div>
+        </article>
 
-<div class="project-card">
-<span class="p-tag">小组项目</span><span class="p-tag">推荐系统</span><span class="p-tag">图神经网络</span>
-<h3>电影 Top-10 推荐系统</h3>
-<p class="meta">2026.09–2026.11 · 项目成员</p>
-<p>基于 MovieLens 1M 数据集，使用 1,000 名用户、167,417 条评分构建 Top-10 推荐。比较 Popularity、MF、NeuralMF、FM、DeepFM 与 LightGCN，通过验证集选型并运行多个随机种子。LightGCN 最终测试 NDCG@10 为 0.2109，MF 为 0.1784。</p>
-</div>
+        <article class="project">
+          <div class="project-meta"><strong>2026 暑期</strong>商业分析训练营<br>独立完成</div>
+          <div>
+            <h4>银行客户精准营销分析</h4>
+            <p>对 4,050 名客户完成 RFM 分层、特征衍生和 IV 筛选，比较逻辑回归、决策树和随机森林。最终 AUC 为 0.7222，输出营销评分卡与 PSI 监控，高分组实际响应率超过 70%。</p>
+            <div class="tags"><span>RFM</span><span>逻辑回归</span><span>AUC</span><span>PSI</span></div>
+          </div>
+        </article>
 
-<div class="project-card">
-<span class="p-tag">独立完成</span><span class="p-tag">数据分析</span>
-<h3>银行客户精准营销分析</h3>
-<p class="meta">2026 暑期 · 商业分析训练营 · 独立完成</p>
-<p>对 4,050 名客户完成 RFM 分层、特征衍生和 IV 筛选，比较逻辑回归、决策树与随机森林。逻辑回归测试集 AUC 为 0.7222，输出营销评分卡和 PSI 稳定性监控；高分组实际响应率超过 70%，用于客户名单优先级排序。</p>
-</div>
+        <article class="project">
+          <div class="project-meta"><strong>2026 暑期</strong>商业分析训练营<br>第八组组长</div>
+          <div>
+            <h4>北交所上市公司投资价值研究</h4>
+            <p>基于 19 项财务与交易指标，对 265 家北交所公司完成数据清洗、因子分析和 K-Means 聚类。提取 6 个公因子，累计解释率超过 80%，形成四类投资画像并开展行业、地域交叉分析。</p>
+            <div class="tags"><span>因子分析</span><span>K-Means</span><span>财务分析</span><span>投资画像</span></div>
+          </div>
+        </article>
 
-<div class="project-card">
-<span class="p-tag">小组项目</span><span class="p-tag">金融分析</span>
-<h3>北交所上市公司投资价值研究</h3>
-<p class="meta">2026 暑期 · 商业分析训练营 · 第八组组长</p>
-<p>基于 19 项财务与交易指标，对 265 家北交所上市公司完成数据清洗、因子分析和 K-Means 聚类。提取 6 个公因子，累计解释率超过 80%，形成 4 类投资画像，并结合行业与地域差异支持投资标的初筛。</p>
-</div>
+        <article class="project">
+          <div class="project-meta"><strong>独立开发</strong>纯前端<br>金融科技</div>
+          <div>
+            <h4>FinGuide 投资分析工具</h4>
+            <p>模拟 A 股交易与投资分析工具，包含行情浏览、T+1 模拟交易、持仓与收益分析、DCF 估值和复利计算，提供可交互的零风险学习体验。</p>
+            <a href="finsim.html">打开 FinGuide →</a>
+          </div>
+        </article>
 
-<div class="project-card">
-<span class="p-tag">R 数据分析</span>
-<h3>大学生 GPA 影响因素分析</h3>
-<p class="meta">2026.07</p>
-<p>用 R 语言对大学生 GPA 数据集做探索性分析。通过箱线图与分组对比，分析 SAT 分数、性别等因素与 GPA 的关系。</p>
-</div>
+        <article class="project">
+          <div class="project-meta"><strong>2026.07</strong>课程项目<br>R 数据分析</div>
+          <div>
+            <h4>大学生 GPA 影响因素分析</h4>
+            <p>使用 R 对 4,137 条大学生样本进行探索性分析，通过箱线图和分组统计比较 SAT 分数、性别与 GPA 的关系，并输出可复现 HTML 报告。</p>
+            <div class="tags"><span>R</span><span>EDA</span><span>数据可视化</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
 
-<div class="project-card">
-<span class="p-tag">行业分析</span>
-<h3>小米公司研究分析</h3>
-<p class="meta">行业分析员 · 2025.04–2025.05</p>
-<p>翻看招股书 300+ 页，分析商业模式与成本结构。建立渗透率模型估算市场规模，从盈利、偿债、营运、成长四角度做财务分析。</p>
-</div>
+    <section id="practice" class="section">
+      <div class="section-head"><span class="section-index">03</span><h3>公益与组织</h3></div>
+      <div class="timeline">
+        <article class="timeline-item">
+          <div class="timeline-date">2025.06–2026.06</div>
+          <h4>深圳大学志愿者联合会 · 宣传部部长</h4>
+          <p>统筹推文选题、制作、审核、排期与发布，组织文案和排版培训，跟进成员任务进度，保障宣传内容稳定输出。</p>
+        </article>
+        <article class="timeline-item">
+          <div class="timeline-date">2026.05</div>
+          <h4>“荔园传馨，花香传情”鲜花义卖 · 活动负责人</h4>
+          <p>协调学校教师及相关部门、场地审批、志愿者排班和现场执行；4 天累计筹款 32,528.80 元，获校级官方平台报道 2 次。</p>
+        </article>
+        <article class="timeline-item">
+          <div class="timeline-date">过去一年</div>
+          <h4>多场景志愿服务 · 累计 240 小时</h4>
+          <p>参与社区环保、图书馆秩序维护、车站引导、鲜花义卖和 APEC 赛会服务，在真实场景中锻炼沟通、协作与现场应对能力。</p>
+        </article>
+      </div>
+      <div class="honor-line">公益之星三等奖（奖学金 1,000 元） · 优秀学生干部三等奖（奖学金 1,000 元） · 2025 年度优秀学生骨干（共青团深圳大学委员会）</div>
+    </section>
 
-<div class="project-card">
-<span class="p-tag">🏆 独立开发</span><span class="p-tag">金融科技</span>
-<h3>FinGuide 投资分析平台</h3>
-<p class="meta">模拟交易 · DCF估值 · 复利计算 · A股规则</p>
-<p>独立开发的模拟投资平台，包含行情追踪、T+1模拟交易、组合分析、DCF估值模型和复利计算器。纯前端实现。<br>
-<a href="finsim.html" style="color:#c17a5d;font-weight:600" target="_blank">立即体验</a></p>
-</div>
+    <section id="skills" class="section">
+      <div class="section-head"><span class="section-index">04</span><h3>技能</h3></div>
+      <dl class="skills">
+        <div class="skill-row"><dt>金融分析</dt><dd>公司金融、财务分析、投资估值、金融数据检索</dd></div>
+        <div class="skill-row"><dt>数据处理</dt><dd>Python、R、SQL、Excel；数据清洗、基础建模、统计分析与可视化</dd></div>
+        <div class="skill-row"><dt>金融工具</dt><dd>iFinD、私募排排网、巨潮资讯</dd></div>
+        <div class="skill-row"><dt>项目协作</dt><dd>活动策划、内容审核、跨部门沟通、志愿者组织、报告撰写</dd></div>
+        <div class="skill-row"><dt>语言</dt><dd>中文；英语 CET-6</dd></div>
+      </dl>
+    </section>
 
-<div class="project-card">
-<span class="p-tag">完整案例</span><span class="p-tag">项目作品集</span>
-<h3>项目作品集：数据、金融与公益实践</h3>
-<p>包含推荐系统、银行客户精准营销、北交所投资价值研究和长期公益实践，附真实模型结果、图表与工作职责说明。</p>
-<a class="portfolio-link" href="portfolio.pdf" target="_blank" rel="noopener">下载完整项目作品集 →</a>
+    <section id="contact" class="section">
+      <div class="section-head"><span class="section-index">05</span><h3>联系</h3></div>
+      <div class="contact-box">
+        <p>如果你有金融科技、数据分析、商业研究或社会价值相关机会，欢迎联系我。项目材料和作品集可以直接下载。</p>
+        <div class="contact-links">
+          <a href="mailto:487475847@qq.com">Email</a>
+          <a href="portfolio.pdf" target="_blank" rel="noopener">作品集 PDF</a>
+          <a href="https://github.com/Jessica17777" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
-
-</div>
-</div>
-</section>
-
-<section id="practice" class="alt">
-<div class="container">
-<p class="section-title">Practice</p>
-<h2>公益与组织执行</h2>
-<div class="divider"></div>
-<div class="campus-grid">
-<div class="campus-card">
-<h4>志愿者联合会宣传部部长</h4>
-<p class="meta">2025.06–2026.06</p>
-<p>统筹推文选题、制作、审核、排期与发布，组织文案和排版培训，跟进成员任务进度，保障团队内容稳定输出。</p>
-</div>
-<div class="campus-card">
-<h4>“荔园传馨，花香传情”鲜花义卖</h4>
-<p class="meta">2026.05 · 活动负责人</p>
-<p>协调学校教师及相关部门、场地审批、志愿者排班和现场执行；4天累计筹款 32,528.80 元，获校级官方平台报道 2 次。</p>
-</div>
-<div class="campus-card">
-<h4>持续志愿服务</h4>
-<p class="meta">过去一年累计 240 小时</p>
-<p>参与社区环保、图书馆秩序维护、车站引导、鲜花义卖和 APEC 赛会服务，在真实服务场景中锻炼沟通、协作与现场应对能力。</p>
-</div>
-<div class="campus-card">
-<h4>荣誉与认可</h4>
-<p class="meta">2026</p>
-<p>公益之星三等奖 · 优秀学生干部三等奖 · 2025年度优秀学生骨干。公益与学生工作经历均能提供获奖或实践证明。</p>
-</div>
-</div>
-</div>
-</section>
-
-<section id="contact" class="alt">
-<div class="container contact-section">
-<p class="section-title">Contact</p>
-<h2>联系我</h2>
-<div class="divider" style="margin:4px auto 24px"></div>
-<p>如果你有金融科技、数据分析、商业研究或社会价值相关机会，欢迎联系我。</p>
-<div class="contact-links">
-<a href="mailto:487475847@qq.com">487475847@qq.com</a>
-<a href="portfolio.pdf" target="_blank" rel="noopener">项目作品集 PDF</a>
-<a href="https://github.com/Jessica17777" target="_blank">GitHub · Jessica17777</a>
-</div>
-</div>
-</section>
 
 <footer>
-<p>© 2026 严嘉琪</p>
+  <div class="container">
+    <span>© 2026 严嘉琪</span>
+    <span>Last updated · December 2026</span>
+  </div>
 </footer>
 
 </body>
