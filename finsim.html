@@ -483,21 +483,20 @@ function getChart(domId, key) {
   }
   const chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
   chartIns[key] = chart;
-  requestAnimationFrame(()=>{
-    if(chart && !chart.isDisposed()) chart.resize();
-  });
+  chart.resize();
   return chart;
 }
-let chartResizeFrame = 0;
-window.addEventListener('resize', ()=>{
-  cancelAnimationFrame(chartResizeFrame);
-  chartResizeFrame = requestAnimationFrame(()=>{
-    Object.values(chartIns).forEach(chart=>{
-      if(chart && !chart.isDisposed() && chart.getDom().clientWidth > 0 && chart.getDom().clientHeight > 0){
-        chart.resize();
-      }
-    });
+let chartResizeTimer = 0;
+function resizeVisibleCharts(){
+  Object.values(chartIns).forEach(chart=>{
+    if(chart && !chart.isDisposed() && chart.getDom().clientWidth > 0 && chart.getDom().clientHeight > 0){
+      chart.resize();
+    }
   });
+}
+window.addEventListener('resize', ()=>{
+  clearTimeout(chartResizeTimer);
+  chartResizeTimer = setTimeout(resizeVisibleCharts, 80);
 });
 // 安全读取本地存储，防止解析报错
 function getStorage(key, def) {
@@ -521,18 +520,19 @@ const COMMISSION_RATE = 0.0003;
 const STAMP_TAX_RATE = 0.001;
 const MIN_COMMISSION = 5;
 const INITIAL_CAPITAL = 100000;
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 // 基础行情数据
 const INDICES = [
-  {name:'上证指数',val:3350.28,base:3350.28,chg:0.62},
-  {name:'深证成指',val:11200.45,base:11200.45,chg:-0.18},
-  {name:'创业板指',val:2280.63,base:2280.63,chg:1.25},
-  {name:'科创50',val:980.15,base:980.15,chg:-0.45}
+  {name:'上证指数',val:3350.28,base:3350.28,chg:0,volatility:0.006},
+  {name:'深证成指',val:11200.45,base:11200.45,chg:0,volatility:0.008},
+  {name:'创业板指',val:2280.63,base:2280.63,chg:0,volatility:0.011},
+  {name:'科创50',val:980.15,base:980.15,chg:0,volatility:0.012}
 ];
 function updateIndices(){
   INDICES.forEach(i=>{
-    i.val = Math.round((i.val + (Math.random()-0.48)*15)*100)/100;
-    i.chg = Math.round((i.val-i.base)/i.base*100*100)/100;
+    i.prevClose = i.val;
+    i.val = Math.round(i.val * (1 + (Math.random()-0.48)*i.volatility) * 100) / 100;
+    i.chg = Math.round((i.val-i.prevClose)/i.prevClose*10000)/100;
   });
 }
 const STOCKS = [
@@ -569,6 +569,8 @@ if(Array.isArray(savedIndices)){
     if(target && Number.isFinite(Number(saved.val)) && Number.isFinite(Number(saved.chg))){
       target.val = Number(saved.val);
       target.chg = Number(saved.chg);
+      const savedPrevClose = Number(saved.prevClose);
+      if(Number.isFinite(savedPrevClose) && savedPrevClose > 0) target.prevClose = savedPrevClose;
     }
   });
 }
@@ -578,6 +580,10 @@ let day = Math.max(1, parseInt(getStorage('fg_day', 1)) || 1);
 STOCKS.forEach(s => {
   const savedPrevClose = savedStockPrevClose && Number(savedStockPrevClose[s.code]);
   s.prevClose = Number.isFinite(savedPrevClose) && savedPrevClose > 0 ? savedPrevClose : day > 1 ? s.price : s.base;
+});
+INDICES.forEach(i => {
+  if(!Number.isFinite(i.prevClose) || i.prevClose <= 0) i.prevClose = day > 1 ? i.val : i.base;
+  i.chg = Math.round((i.val-i.prevClose)/i.prevClose*10000)/100;
 });
 let cash = Math.max(0, parseFloat(getStorage('fg_cash', INITIAL_CAPITAL)) || 0);
 let holdings = getStorage('fg_holdings', {});
@@ -623,6 +629,10 @@ function getStockVal() {
 function getTotalAssets() {
   return cash + getStockVal();
 }
+function getStockDayChange(stock) {
+  const previousClose = Number(stock.prevClose) > 0 ? Number(stock.prevClose) : stock.base;
+  return (stock.price - previousClose) / previousClose * 100;
+}
 
 function cloneState(value){
   return JSON.parse(JSON.stringify(value));
@@ -638,7 +648,7 @@ function snapshotState(){
     navHist:cloneState(navHist),
     stockPrices:Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price])),
     stockPrevClose:Object.fromEntries(STOCKS.map(stock => [stock.code, stock.prevClose])),
-    indices:INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}))
+    indices:INDICES.map(index => ({name:index.name, val:index.val, prevClose:index.prevClose, chg:index.chg}))
   };
 }
 
@@ -655,7 +665,11 @@ function restoreState(snapshot){
   });
   snapshot.indices.forEach(saved => {
     const target = INDICES.find(index => index.name === saved.name);
-    if(target){ target.val = saved.val; target.chg = saved.chg; }
+    if(target){
+      target.val = saved.val;
+      target.prevClose = saved.prevClose;
+      target.chg = saved.chg;
+    }
   });
 }
 
@@ -672,7 +686,7 @@ function save() {
     journal = journal.slice(0, 200);
     const stockPrices = Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price]));
     const stockPrevClose = Object.fromEntries(STOCKS.map(stock => [stock.code, stock.prevClose]));
-    const indices = INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}));
+    const indices = INDICES.map(index => ({name:index.name, val:index.val, prevClose:index.prevClose, chg:index.chg}));
     localStorage.setItem('fg_day', JSON.stringify(day));
     localStorage.setItem('fg_cash', JSON.stringify(cash));
     localStorage.setItem('fg_holdings', JSON.stringify(holdings));
@@ -982,11 +996,12 @@ function renderAll(){
     <div class="market-item">
       <div class="name">${i.name}</div>
       <div class="val ${i.chg>0?'up':i.chg<0?'down':'flat'}">${i.val.toFixed(2)}</div>
-      <div class="chg ${i.chg>0?'up':i.chg<0?'down':'flat'}">${(i.chg>0?'+':'')}${i.chg.toFixed(2)}%</div>
+      <div class="chg ${i.chg>0?'up':i.chg<0?'down':'flat'}">今日 ${(i.chg>0?'+':'')}${i.chg.toFixed(2)}%</div>
     </div>`).join('');
   // 板块列表
-  document.getElementById('sectorList').innerHTML = SECTORS.map((s,idx)=>{
-    const secChg = Math.sin(day*0.2 + idx)*2;
+  document.getElementById('sectorList').innerHTML = SECTORS.map(s=>{
+    const members = STOCKS.filter(stock => stock.sec === s);
+    const secChg = members.length ? members.reduce((sum, stock) => sum + getStockDayChange(stock), 0) / members.length : 0;
     return `<div class="stock-row" style="cursor:default">
       <span>
         <span class="sector-tag">${s}</span>
@@ -1003,9 +1018,7 @@ function renderAll(){
   ).join('');
   // 股票列表
   document.getElementById('stockList').innerHTML = STOCKS.map(s=>{
-    const previousClose = Number(s.prevClose) > 0 ? Number(s.prevClose) : s.base;
-    const diff = s.price - previousClose;
-    const ratio = diff / previousClose * 100;
+    const ratio = getStockDayChange(s);
     return `<div class="stock-row" onclick="selectStock('${s.code}')">
       <div>
         <div class="s-name">${s.name}</div>
