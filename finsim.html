@@ -314,7 +314,7 @@ input.tool-input{
     <div class="stat-grid" id="homeStats">
       <div class="stat-box"><div class="s-label">总资产</div><div class="s-val" id="hTotal">¥100,000</div></div>
       <div class="stat-box"><div class="s-label">可用资金</div><div class="s-val" id="hCash">¥100,000</div></div>
-      <div class="stat-box"><div class="s-label">持仓盈亏</div><div class="s-val" id="hPnl">¥0</div></div>
+      <div class="stat-box"><div class="s-label">账户盈亏</div><div class="s-val" id="hPnl">¥0</div></div>
       <div class="stat-box"><div class="s-label">收益率</div><div class="s-val" id="hReturn">0%</div></div>
     </div>
     <div class="tip-card">
@@ -348,8 +348,7 @@ input.tool-input{
         <input type="number" id="tradePrice" placeholder="模拟成交价" step="0.01" readonly>
       </div>
       <div style="display:flex;gap:10px">
-        <button class="btn-buy" onclick="execTrade('buy')">买入</button>
-        <button class="btn-sell" onclick="execTrade('sell')">卖出</button>
+        <button id="tradeSubmit" class="btn-buy" onclick="execSelectedTrade()">执行买入</button>
       </div>
       <div id="tradeMsg" aria-live="polite" style="margin-top:8px;font-size:0.85rem;min-height:20px"></div>
     </div>
@@ -472,14 +471,22 @@ input.tool-input{
 // 图表缓存，防止重复初始化泄漏
 const chartIns = {nav:null,alloc:null,dcf:null,compound:null};
 function getChart(domId, key) {
-  if(chartIns[key]) chartIns[key].dispose();
   const dom = document.getElementById(domId);
   if(typeof echarts === 'undefined') {
     dom.innerHTML = '<p class="form-error">图表组件未加载，数据计算仍可使用。</p>';
     chartIns[key] = null;
     return null;
   }
-  return chartIns[key] = echarts.init(dom);
+  if(dom.clientWidth === 0 || dom.clientHeight === 0){
+    chartIns[key] = null;
+    return null;
+  }
+  const chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
+  chartIns[key] = chart;
+  requestAnimationFrame(()=>{
+    if(chart && !chart.isDisposed()) chart.resize();
+  });
+  return chart;
 }
 // 安全读取本地存储，防止解析报错
 function getStorage(key, def) {
@@ -502,6 +509,8 @@ function checkNum(val, min, tip, targetId='dcfResult') {
 const COMMISSION_RATE = 0.0003;
 const STAMP_TAX_RATE = 0.001;
 const MIN_COMMISSION = 5;
+const INITIAL_CAPITAL = 100000;
+const STORAGE_VERSION = 2;
 // 基础行情数据
 const INDICES = [
   {name:'上证指数',val:3350.28,base:3350.28,chg:0.62},
@@ -533,15 +542,63 @@ const TIPS = [
   '先理解商业模式，再判断价格是否合理。',
   '保留现金意味着保留选择权，而不是错过每一个机会。'
 ];
+
+const savedStockPrices = getStorage('fg_stockPrices', null);
+if(savedStockPrices && typeof savedStockPrices === 'object'){
+  STOCKS.forEach(s => {
+    const savedPrice = Number(savedStockPrices[s.code]);
+    if(Number.isFinite(savedPrice) && savedPrice > 0) s.price = savedPrice;
+  });
+}
+const savedIndices = getStorage('fg_indices', null);
+if(Array.isArray(savedIndices)){
+  savedIndices.forEach(saved => {
+    const target = INDICES.find(item => item.name === saved.name);
+    if(target && Number.isFinite(Number(saved.val)) && Number.isFinite(Number(saved.chg))){
+      target.val = Number(saved.val);
+      target.chg = Number(saved.chg);
+    }
+  });
+}
+
 // 全局状态读取
-let day = parseInt(getStorage('fg_day', 1));
-let cash = parseFloat(getStorage('fg_cash', 100000));
+let day = Math.max(1, parseInt(getStorage('fg_day', 1)) || 1);
+let cash = Math.max(0, parseFloat(getStorage('fg_cash', INITIAL_CAPITAL)) || 0);
 let holdings = getStorage('fg_holdings', {});
-let navHist = getStorage('fg_nav', [100000]);
+if(!holdings || typeof holdings !== 'object' || Array.isArray(holdings)) holdings = {};
 let journal = getStorage('fg_journal', []);
-let todayBuyStockCodes = getStorage('fg_todayBuy', []);
+if(!Array.isArray(journal)) journal = [];
+
+const rawTodayBuyQty = getStorage('fg_todayBuyQty', null);
+let todayBuyQty = rawTodayBuyQty && typeof rawTodayBuyQty === 'object' && !Array.isArray(rawTodayBuyQty)
+  ? rawTodayBuyQty
+  : {};
+if(!rawTodayBuyQty){
+  const legacyTodayBuy = getStorage('fg_todayBuy', []);
+  if(Array.isArray(legacyTodayBuy)){
+    legacyTodayBuy.forEach(code => {
+      if(holdings[code]) todayBuyQty[code] = holdings[code].qty;
+    });
+  }
+}
+
+const rawNavHist = getStorage('fg_nav', []);
+let navHist = Array.isArray(rawNavHist)
+  ? rawNavHist.map((entry, index) => typeof entry === 'number'
+      ? {day:index + 1, value:entry}
+      : entry).filter(entry => entry && Number.isFinite(Number(entry.day)) && Number.isFinite(Number(entry.value)))
+    .map(entry => ({day:Number(entry.day), value:Number(entry.value)}))
+  : [];
+const navByDay = new Map();
+navHist.forEach(entry => navByDay.set(entry.day, entry));
+navHist = [...navByDay.values()].sort((a,b)=>a.day-b.day).slice(-120);
+if(navHist.length === 0) navHist = [{day, value:INITIAL_CAPITAL}];
 
 STOCKS.forEach(s => { s.base = s.base || s.price; });
+Object.keys(holdings).forEach(code => {
+  const stock = STOCKS.find(item => item.code === code);
+  if(stock) holdings[code].currentPrice = stock.price;
+});
 // 计算持仓总市值
 function getStockVal() {
   return Object.values(holdings).reduce((sum, h) => sum + h.qty * h.currentPrice, 0);
@@ -550,14 +607,68 @@ function getStockVal() {
 function getTotalAssets() {
   return cash + getStockVal();
 }
+
+function cloneState(value){
+  return JSON.parse(JSON.stringify(value));
+}
+
+function snapshotState(){
+  return {
+    day,
+    cash,
+    holdings:cloneState(holdings),
+    journal:cloneState(journal),
+    todayBuyQty:cloneState(todayBuyQty),
+    navHist:cloneState(navHist),
+    stockPrices:Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price])),
+    indices:INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}))
+  };
+}
+
+function restoreState(snapshot){
+  day = snapshot.day;
+  cash = snapshot.cash;
+  holdings = cloneState(snapshot.holdings);
+  journal = cloneState(snapshot.journal);
+  todayBuyQty = cloneState(snapshot.todayBuyQty);
+  navHist = cloneState(snapshot.navHist);
+  STOCKS.forEach(stock => {
+    if(Number.isFinite(Number(snapshot.stockPrices[stock.code]))) stock.price = Number(snapshot.stockPrices[stock.code]);
+  });
+  snapshot.indices.forEach(saved => {
+    const target = INDICES.find(index => index.name === saved.name);
+    if(target){ target.val = saved.val; target.chg = saved.chg; }
+  });
+}
+
+function upsertNav(entryDay, value){
+  const existing = navHist.find(entry => entry.day === entryDay);
+  if(existing) existing.value = Math.round(value);
+  else navHist.push({day:entryDay, value:Math.round(value)});
+  navHist.sort((a,b)=>a.day-b.day);
+  if(navHist.length > 120) navHist = navHist.slice(-120);
+}
 // 持久化存储全部数据
 function save() {
-  localStorage.setItem('fg_day', day);
-  localStorage.setItem('fg_cash', cash);
-  localStorage.setItem('fg_holdings', JSON.stringify(holdings));
-  localStorage.setItem('fg_nav', JSON.stringify(navHist));
-  localStorage.setItem('fg_journal', JSON.stringify(journal));
-  localStorage.setItem('fg_todayBuy', JSON.stringify(todayBuyStockCodes));
+  try {
+    journal = journal.slice(0, 200);
+    const stockPrices = Object.fromEntries(STOCKS.map(stock => [stock.code, stock.price]));
+    const indices = INDICES.map(index => ({name:index.name, val:index.val, chg:index.chg}));
+    localStorage.setItem('fg_day', JSON.stringify(day));
+    localStorage.setItem('fg_cash', JSON.stringify(cash));
+    localStorage.setItem('fg_holdings', JSON.stringify(holdings));
+    localStorage.setItem('fg_nav', JSON.stringify(navHist));
+    localStorage.setItem('fg_journal', JSON.stringify(journal));
+    localStorage.setItem('fg_todayBuyQty', JSON.stringify(todayBuyQty));
+    localStorage.setItem('fg_stockPrices', JSON.stringify(stockPrices));
+    localStorage.setItem('fg_indices', JSON.stringify(indices));
+    localStorage.setItem('fg_stateVersion', JSON.stringify(STORAGE_VERSION));
+    localStorage.removeItem('fg_todayBuy');
+    return true;
+  } catch(error) {
+    console.error('FinGuide storage failed', error);
+    return false;
+  }
 }
 // 底部标签切换
 document.querySelectorAll('.nav-item').forEach(btn => {
@@ -571,7 +682,8 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 });
 // 推进交易日，刷新行情、清空当日买入（T+1）
 function nextDay(){
-  todayBuyStockCodes = [];
+  const snapshot = snapshotState();
+  todayBuyQty = {};
   updateIndices();
   day++;
   STOCKS.forEach(s => {
@@ -582,9 +694,13 @@ function nextDay(){
     const s = STOCKS.find(x => x.code === code);
     if(s) holdings[code].currentPrice = s.price;
   });
-  navHist.push(Math.round(getTotalAssets()));
-  if(navHist.length > 120) navHist.shift();
-  save();
+  upsertNav(day, getTotalAssets());
+  if(!save()){
+    restoreState(snapshot);
+    renderAll();
+    showTradeMsg('本地存储写入失败，交易日未推进', '#d63031');
+    return;
+  }
   renderAll();
   document.getElementById('tradeDay').textContent = day;
   document.querySelector('[data-tab="market"]').click();
@@ -599,25 +715,46 @@ function showTradeMsg(msg, color){
     if(el.textContent === msg) el.textContent = '';
   }, 3000);
 }
+function updateTradeButton(){
+  const action = document.getElementById('tradeAction').value;
+  const button = document.getElementById('tradeSubmit');
+  const isBuy = action === 'buy';
+  button.className = isBuy ? 'btn-buy' : 'btn-sell';
+  button.textContent = isBuy ? '执行买入' : '执行卖出';
+}
+function execSelectedTrade(){
+  execTrade(document.getElementById('tradeAction').value);
+}
+document.getElementById('tradeAction').addEventListener('change', updateTradeButton);
+updateTradeButton();
 // 执行买入卖出，完整A股规则
 function execTrade(dir) {
+  const snapshot = snapshotState();
   const code = localStorage.getItem('fg_selStock');
   if(!code) {
     showTradeMsg('请先点击选择一支股票', '#d63031');
     return;
   }
   const stock = STOCKS.find(x => x.code === code);
-  const qty = parseInt(document.getElementById('tradeQty').value);
+  if(!stock) {
+    showTradeMsg('未找到该股票的模拟行情', '#d63031');
+    return;
+  }
+  const qty = Number(document.getElementById('tradeQty').value);
   const price = stock.price;
   document.getElementById('tradePrice').value = price.toFixed(2);
-  // 100股一手校验
-  if(!qty || qty <= 0 || qty % 100 !== 0) {
-    showTradeMsg('A股必须100股起购，请输入100整数倍', '#d63031');
+  if(!Number.isInteger(qty) || qty <= 0) {
+    showTradeMsg('请输入大于0的整数股数', '#d63031');
     return;
   }
   const nominal = qty * price;
   const commission = Math.max(nominal * COMMISSION_RATE, MIN_COMMISSION);
+  let tradePnl = 0;
   if(dir === 'buy'){
+    if(qty % 100 !== 0) {
+      showTradeMsg('买入数量必须是100股的正整数倍', '#d63031');
+      return;
+    }
     const totalCost = nominal + commission;
     if(totalCost > cash) {
       showTradeMsg(`资金不足，含佣金需要${totalCost.toFixed(2)}元`, '#d63031');
@@ -631,25 +768,31 @@ function execTrade(dir) {
     h.avgCost = (h.avgCost * h.qty + nominal) / (h.qty + qty);
     h.qty += qty;
     h.currentPrice = price;
-    if(!todayBuyStockCodes.includes(code)) todayBuyStockCodes.push(code);
+    todayBuyQty[code] = (todayBuyQty[code] || 0) + qty;
     journal.unshift({
       type:'buy',name:stock.name,code,qty,price,day,time:new Date().toLocaleString()
     });
-    showTradeMsg(`买入${stock.name}${qty}股，模拟成交价${price.toFixed(2)}`, '#b54a3a');
   } else {
-    // T+1拦截当日买入个股
-    if(todayBuyStockCodes.includes(code)){
-      showTradeMsg('T+1规则：当天买入无法当天卖出', '#d63031');
-      return;
-    }
-    if(!holdings[code] || holdings[code].qty < qty) {
+    const h = holdings[code];
+    const ownedQty = h ? h.qty : 0;
+    const lockedQty = Math.min(Number(todayBuyQty[code]) || 0, ownedQty);
+    const sellableQty = ownedQty - lockedQty;
+    if(!h || ownedQty < qty) {
       showTradeMsg('持仓股数不足', '#d63031');
       return;
     }
-    const h = holdings[code];
+    if(qty % 100 !== 0 && !(qty === ownedQty && ownedQty < 100)) {
+      showTradeMsg('卖出数量须为100股整数倍；零股需一次性全部卖出', '#d63031');
+      return;
+    }
+    if(qty > sellableQty) {
+      showTradeMsg(`T+1限制：今日买入${lockedQty}股暂不可卖，当前可卖${sellableQty}股`, '#d63031');
+      return;
+    }
     const stampTax = nominal * STAMP_TAX_RATE;
     const netIncome = nominal - commission - stampTax;
     const pnl = (price - h.avgCost) * qty - commission - stampTax;
+    tradePnl = pnl;
     cash += netIncome;
     h.qty -= qty;
     h.currentPrice = price;
@@ -657,14 +800,23 @@ function execTrade(dir) {
     journal.unshift({
       type:'sell',name:stock.name,code,qty,price,day,pnl,time:new Date().toLocaleString()
     });
+  }
+  upsertNav(day, getTotalAssets());
+  if(!save()){
+    restoreState(snapshot);
+    renderAll();
+    showTradeMsg('本地存储写入失败，交易已撤销', '#d63031');
+    return;
+  }
+  renderAll();
+  if(dir === 'buy'){
+    showTradeMsg(`买入${stock.name}${qty}股，模拟成交价${price.toFixed(2)}`, '#b54a3a');
+  } else {
     showTradeMsg(
-      `卖出${stock.name}${qty}股，模拟盈亏${pnl>0?'+':''}${pnl.toFixed(2)}`,
-      pnl > 0 ? '#b54a3a' : pnl < 0 ? '#2f7d63' : '#8a8d88'
+      `卖出${stock.name}${qty}股，模拟盈亏${tradePnl>0?'+':''}${tradePnl.toFixed(2)}`,
+      tradePnl > 0 ? '#b54a3a' : tradePnl < 0 ? '#2f7d63' : '#8a8d88'
     );
   }
-  navHist.push(Math.round(getTotalAssets()));
-  save();
-  renderAll();
 }
 // 点击股票选中
 function selectStock(code) {
@@ -699,7 +851,11 @@ function calcDCF(){
   const terminalPV = terminal / Math.pow(rRate + 1, y);
   const ev = pv + terminalPV;
   const perShare = ev / (shares * 10000);
-  const terminalRatio = terminalPV / ev * 100;
+  if(![pv, terminalPV, ev, perShare].every(Number.isFinite) || ev < 0 || perShare < 0){
+    document.getElementById('dcfResult').innerHTML = '<p class="form-error">当前输入产生了无效估值，请检查增长率、折现率和股本。</p>';
+    return;
+  }
+  const terminalRatio = ev > 0 ? terminalPV / ev * 100 : 0;
   // 渲染结果
   document.getElementById('dcfResult').innerHTML = `
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
@@ -729,7 +885,7 @@ function calcCompound(){
   const yearRate = checkNum(parseFloat(document.getElementById('cp_r').value), 0, '年化收益率', 'cpResult');
   const years = checkNum(parseInt(document.getElementById('cp_y').value), 1, '投资年限', 'cpResult');
   if([principal,monthlyAdd,yearRate,years].some(v=>v===null)) return;
-  const monthRate = yearRate / 100 / 12;
+  const monthRate = Math.pow(1 + yearRate / 100, 1 / 12) - 1;
   const totalMonth = years * 12;
   let total = principal;
   const totalInput = principal + monthlyAdd * totalMonth;
@@ -744,7 +900,8 @@ function calcCompound(){
     <div><div class="result-label">期末总资产</div><div class="result-val">¥${Math.round(total).toLocaleString()}</div></div>
     <div><div class="result-label">总投入本金</div><div class="result-val">¥${Math.round(totalInput).toLocaleString()}</div></div>
     <div><div class="result-label">复利总收益</div><div class="result-val">¥${Math.round(profit).toLocaleString()}</div></div>
-  </div>`;
+  </div>
+  <p style="font-size:.74rem;color:var(--gray);margin-top:10px">月收益率按年化收益率的等效月复利换算，即 (1 + 年化收益率)^(1/12) - 1。</p>`;
   // 绘制收益曲线
   const chart = getChart('cpChartBox', 'compound');
   const step = Math.max(1, Math.floor(totalMonth / 8));
@@ -773,30 +930,28 @@ function calcCompound(){
 // 重置全部数据
 function resetAll(){
   if(!confirm('确定清空所有模拟账户数据？不可恢复')) return;
-  localStorage.removeItem('fg_day');
-  localStorage.removeItem('fg_cash');
-  localStorage.removeItem('fg_holdings');
-  localStorage.removeItem('fg_nav');
-  localStorage.removeItem('fg_journal');
-  localStorage.removeItem('fg_selStock');
-  localStorage.removeItem('fg_todayBuy');
-  location.reload();
+  try {
+    ['fg_day','fg_cash','fg_holdings','fg_nav','fg_journal','fg_selStock','fg_todayBuy',
+      'fg_todayBuyQty','fg_stockPrices','fg_indices','fg_stateVersion'].forEach(key=>localStorage.removeItem(key));
+    location.reload();
+  } catch(error) {
+    showTradeMsg('本地存储清理失败，请检查浏览器设置', '#d63031');
+  }
 }
 // 统一渲染全部页面
 function renderAll(){
   const stockMarketVal = getStockVal();
   const totalAsset = getTotalAssets();
-  const totalCost = Object.values(holdings).reduce((sum,h)=>sum + h.qty * h.avgCost, 0);
-  const totalPnl = stockMarketVal - totalCost;
-  const returnRate = totalCost > 0 ? totalPnl / totalCost * 100 : 0;
+  const accountPnl = totalAsset - INITIAL_CAPITAL;
+  const returnRate = accountPnl / INITIAL_CAPITAL * 100;
   // 首页统计
   document.getElementById('hTotal').textContent = '¥' + totalAsset.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   document.getElementById('hCash').textContent = '¥' + cash.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   const pnlDom = document.getElementById('hPnl');
-  pnlDom.textContent = (totalPnl > 0 ? '+' : '') + '¥' + totalPnl.toFixed(0);
-  pnlDom.className = 's-val ' + (totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat');
+  pnlDom.textContent = (accountPnl > 0 ? '+' : accountPnl < 0 ? '-' : '') + '¥' + Math.abs(accountPnl).toFixed(0);
+  pnlDom.className = 's-val ' + (accountPnl > 0 ? 'up' : accountPnl < 0 ? 'down' : 'flat');
   const retDom = document.getElementById('hReturn');
-  retDom.textContent = (returnRate > 0 ? '+' : '') + returnRate.toFixed(1) + '%';
+  retDom.textContent = (returnRate > 0 ? '+' : '') + returnRate.toFixed(2) + '%';
   retDom.className = 's-val ' + (returnRate > 0 ? 'up' : returnRate < 0 ? 'down' : 'flat');
   // 大盘滚动栏
   document.getElementById('marketTicker').innerHTML = INDICES.map(i=>`
@@ -818,7 +973,8 @@ function renderAll(){
   }).join('');
   // 小贴士轮换
   const tipStart = (day * 3) % TIPS.length;
-  document.getElementById('tipsList').innerHTML = TIPS.slice(tipStart, tipStart+3).map(t=>`
+  const visibleTips = Array.from({length:Math.min(3, TIPS.length)}, (_, index)=>TIPS[(tipStart + index) % TIPS.length]);
+  document.getElementById('tipsList').innerHTML = visibleTips.map(t=>`
     <div class="tip-card"><div class="t-text">${t}</div></div>`
   ).join('');
   // 股票列表
@@ -872,8 +1028,8 @@ function renderAll(){
     }).join('');
   }
   // 净值曲线图表
-  const navStart = Math.max(Number(navHist[0]) || 100000, 1);
-  const navReturn = (totalAsset / navStart - 1) * 100;
+  const navValues = navHist.map(entry => entry.value);
+  const navReturn = (totalAsset / INITIAL_CAPITAL - 1) * 100;
   const navDirection = navReturn > 0 ? 'up' : navReturn < 0 ? 'down' : 'flat';
   document.getElementById('navChartTip').innerHTML =
     `当前 ¥${totalAsset.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')} · <span class="${navDirection}">${navReturn > 0 ? '+' : ''}${navReturn.toFixed(2)}%</span>`;
@@ -881,15 +1037,15 @@ function renderAll(){
     ? '当前没有持仓，现金账户净值不会随行情变化。买入股票后，曲线会在每个交易日收盘后更新。'
     : `持仓市值 ¥${stockMarketVal.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}，每推进一个交易日更新一次净值。`;
 
-  const navMin = Math.min(...navHist);
-  const navMax = Math.max(...navHist);
+  const navMin = Math.min(...navValues);
+  const navMax = Math.max(...navValues);
   const navPadding = Math.max((navMax - navMin) * 0.35, totalAsset * 0.0015, 50);
   const navChart = getChart('navChart', 'nav');
   if(navChart) navChart.setOption({
     backgroundColor:'transparent',
     grid:{left:'3%',right:'3%',bottom:'3%',top:'3%',containLabel:true},
-    tooltip:{trigger:'axis',formatter:params=>`${params[0].axisValue}<br/>净值 ¥${Number(params[0].value).toFixed(2)}`},
-    xAxis:{type:'category',data:navHist.map((_,i)=>`${i+1}日`),axisLabel:{fontSize:9,color:'#b2bec3'}},
+    tooltip:{trigger:'axis',formatter:params=>`第${params[0].axisValue}日<br/>净值 ¥${Number(params[0].value).toFixed(2)}`},
+    xAxis:{type:'category',data:navHist.map(entry=>entry.day),axisLabel:{fontSize:9,color:'#b2bec3'}},
     yAxis:{
       type:'value',
       min:Math.floor(navMin-navPadding),
@@ -902,12 +1058,12 @@ function renderAll(){
       areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[
         {offset:0,color:'rgba(49,93,85,0.14)'},{offset:1,color:'rgba(49,93,85,0)'}
       ]}},
-      data:navHist,
+      data:navValues,
       markLine:{
         silent:true,symbol:'none',
         lineStyle:{color:'#c9c2b6',type:'dashed',width:1},
         label:{show:false},
-        data:[{yAxis:navStart}]
+        data:[{yAxis:INITIAL_CAPITAL}]
       }
     }]
   },true);
@@ -956,6 +1112,8 @@ function renderAll(){
   document.getElementById('tradeDay').textContent = day;
 }
 // 页面初始化渲染
+upsertNav(day, getTotalAssets());
+if(!save()) showTradeMsg('本地存储不可用，本次模拟数据无法持久化', '#d63031');
 renderAll();
 </script>
 </body>
