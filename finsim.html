@@ -9,8 +9,8 @@
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
   --primary:#315d55;
-  --rise:#2f7d63;
-  --fall:#b54a3a;
+  --rise:#b54a3a;
+  --fall:#2f7d63;
   --bg:#f4f1e9;
   --card:#fffdf8;
   --text:#25292a;
@@ -55,7 +55,7 @@ body{
 .market-item .name{font-size:0.75rem;color:#636e72;margin-bottom:2px}
 .market-item .val{font-size:1.05rem;font-weight:700}
 .market-item .chg{font-size:0.8rem;font-weight:600;margin-top:1px}
-.up{color:var(--rise)}.down{color:var(--fall)}
+.up{color:var(--rise)}.down{color:var(--fall)}.flat{color:var(--gray)}
 /* 底部导航 */
 .bottom-nav{
   position:fixed;
@@ -632,7 +632,7 @@ function execTrade(dir) {
     journal.unshift({
       type:'buy',name:stock.name,code,qty,price,day,time:new Date().toLocaleString()
     });
-    showTradeMsg(`买入${stock.name}${qty}股，模拟成交价${price.toFixed(2)}`, '#2f7d63');
+    showTradeMsg(`买入${stock.name}${qty}股，模拟成交价${price.toFixed(2)}`, '#b54a3a');
   } else {
     // T+1拦截当日买入个股
     if(todayBuyStockCodes.includes(code)){
@@ -788,16 +788,16 @@ function renderAll(){
   document.getElementById('hCash').textContent = '¥' + cash.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   const pnlDom = document.getElementById('hPnl');
   pnlDom.textContent = (totalPnl >= 0 ? '+' : '') + '¥' + totalPnl.toFixed(0);
-  pnlDom.className = 's-val ' + (totalPnl >= 0 ? 'up' : 'down');
+  pnlDom.className = 's-val ' + (totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat');
   const retDom = document.getElementById('hReturn');
   retDom.textContent = (returnRate >= 0 ? '+' : '') + returnRate.toFixed(1) + '%';
-  retDom.className = 's-val ' + (returnRate >= 0 ? 'up' : 'down');
+  retDom.className = 's-val ' + (returnRate > 0 ? 'up' : returnRate < 0 ? 'down' : 'flat');
   // 大盘滚动栏
   document.getElementById('marketTicker').innerHTML = INDICES.map(i=>`
     <div class="market-item">
       <div class="name">${i.name}</div>
-      <div class="val ${i.chg>=0?'up':'down'}">${i.val.toFixed(2)}</div>
-      <div class="chg ${i.chg>=0?'up':'down'}">${(i.chg>=0?'+':'')}${i.chg.toFixed(2)}%</div>
+      <div class="val ${i.chg>0?'up':i.chg<0?'down':'flat'}">${i.val.toFixed(2)}</div>
+      <div class="chg ${i.chg>0?'up':i.chg<0?'down':'flat'}">${(i.chg>0?'+':'')}${i.chg.toFixed(2)}%</div>
     </div>`).join('');
   // 板块列表
   document.getElementById('sectorList').innerHTML = SECTORS.map((s,idx)=>{
@@ -807,7 +807,7 @@ function renderAll(){
         <span class="sector-tag">${s}</span>
         <span style="font-size:0.8rem;color:#636e72">${['银行','保险'].includes(s)?'防御':['新能源','半导体'].includes(s)?'成长':'价值'}</span>
       </span>
-      <span class="${secChg>=0?'up':'down'}" style="font-weight:600">${secChg>=0?'+':''}${secChg.toFixed(2)}%</span>
+      <span class="${secChg>0?'up':secChg<0?'down':'flat'}" style="font-weight:600">${secChg>0?'+':''}${secChg.toFixed(2)}%</span>
     </div>`
   }).join('');
   // 小贴士轮换
@@ -825,8 +825,8 @@ function renderAll(){
         <div class="s-code">${s.code} · PE ${s.pe}</div>
       </div>
       <div>
-        <div class="s-price ${ratio>=0?'up':'down'}">¥${s.price.toFixed(2)}</div>
-        <div class="s-chg ${ratio>=0?'up':'down'}">${ratio>=0?'+':''}${ratio.toFixed(2)}%</div>
+        <div class="s-price ${ratio>0?'up':ratio<0?'down':'flat'}">¥${s.price.toFixed(2)}</div>
+        <div class="s-chg ${ratio>0?'up':ratio<0?'down':'flat'}">${ratio>0?'+':''}${ratio.toFixed(2)}%</div>
       </div>
     </div>`
   }).join('');
@@ -860,7 +860,7 @@ function renderAll(){
         </div>
         <div class="hold-right">
           <div class="h-val">¥${mv.toFixed(0)}</div>
-          <div class="h-pnl ${pnlSingle>=0?'up':'down'}">${pnlSingle>=0?'+':''}${rateSingle.toFixed(1)}%</div>
+          <div class="h-pnl ${pnlSingle>0?'up':pnlSingle<0?'down':'flat'}">${pnlSingle>0?'+':''}${rateSingle.toFixed(1)}%</div>
         </div>
       </div>`
     }).join('');
