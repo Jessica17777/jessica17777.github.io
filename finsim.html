@@ -783,10 +783,12 @@ function execTrade(dir) {
     }
     cash -= totalCost;
     if(!holdings[code]){
-      holdings[code] = {name:stock.name,qty:0,avgCost:0,currentPrice:price};
+      holdings[code] = {name:stock.name,qty:0,avgCost:0,currentPrice:price,feeIncluded:true};
     }
     const h = holdings[code];
+    const hadHolding = h.qty > 0;
     h.avgCost = (h.avgCost * h.qty + totalCost) / (h.qty + qty);
+    h.feeIncluded = !hadHolding || h.feeIncluded === true ? true : 'partial';
     h.qty += qty;
     h.currentPrice = price;
     todayBuyQty[code] = (todayBuyQty[code] || 0) + qty;
@@ -1038,10 +1040,11 @@ function renderAll(){
       const costTotal = h.qty * h.avgCost;
       const pnlSingle = mv - costTotal;
       const rateSingle = costTotal > 0 ? pnlSingle / costTotal * 100 : 0;
+      const costLabel = h.feeIncluded === true ? '含费成本' : h.feeIncluded === 'partial' ? '含新增费成本' : '成本(未含历史费)';
       return `<div class="hold-item">
         <div class="hold-left">
           <div class="h-name">${h.name}</div>
-          <div class="h-detail">${h.qty}股 · 含费成本¥${h.avgCost.toFixed(2)}</div>
+          <div class="h-detail">${h.qty}股 · ${costLabel}¥${h.avgCost.toFixed(2)}</div>
         </div>
         <div class="hold-right">
           <div class="h-val">¥${mv.toFixed(0)}</div>
