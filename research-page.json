@@ -1,0 +1,132 @@
+{
+  "headline": "项目经历",
+  "headlineEn": "Selected Projects",
+  "about": "我的项目主要围绕金融数据分析、客户行为预测、投资研究与可交互金融工具。以下经历保留了问题背景、分析路径、个人职责与最终结果。",
+  "aboutEn": "My projects focus on financial data analysis, customer behavior prediction, investment research and interactive finance tools. Each entry summarizes the problem, analytical approach, my contribution and the result.",
+  "interests": "金融数据分析、投资研究、推荐系统、商业分析与金融科技产品",
+  "interestsEn": "Financial data analysis, investment research, recommendation systems, business analytics and fintech products",
+  "projectNote": "项目材料包括课程报告、分析图表、代码与可交互演示。涉及模型结果的内容均以验证数据或冻结方案后的最终测试为准。",
+  "projectNoteEn": "Project materials include reports, analytical charts, code and interactive demos. Model results are reported from validation-based selection and final held-out testing where applicable.",
+  "links": [
+    {
+      "label": "下载完整作品集",
+      "labelEn": "Download full portfolio",
+      "url": "/portfolio.pdf"
+    }
+  ],
+  "cv": {
+    "label": "下载作品集",
+    "labelEn": "Download portfolio",
+    "url": "/portfolio.pdf"
+  },
+  "projects": [
+    {
+      "title": "电影 Top-10 推荐系统",
+      "titleEn": "Movie Top-10 Recommendation System",
+      "year": "2026",
+      "type": "课程项目",
+      "typeEn": "Course project",
+      "status": "已完成",
+      "statusEn": "Completed",
+      "role": "数据与评价 / MF、NeuralMF 建模",
+      "roleEn": "Data & Evaluation / MF & NeuralMF modeling",
+      "contribution": "负责数据与评价基础、模型实现、验证选型、结果交叉核查及演示材料。",
+      "contributionEn": "Led the data and evaluation setup, implemented models, selected candidates on validation data and verified final results.",
+      "description": "基于 MovieLens 1M 的 1,000 名用户与 167,417 条评分，比较 Popularity、MF、NeuralMF、FM、DeepFM 与 LightGCN。训练、验证和测试约按 8:1:1 划分，LightGCN 最终 NDCG@10 为 0.2109，MF 为 0.1784。",
+      "descriptionEn": "Compared Popularity, MF, NeuralMF, FM, DeepFM and LightGCN on 1,000 MovieLens users and 167,417 ratings using an approximately 8:1:1 split. LightGCN reached a final NDCG@10 of 0.2109, versus 0.1784 for MF.",
+      "image": "/images/projects/recommendation-longtail.png",
+      "links": [
+        {
+          "label": "查看项目案例",
+          "labelEn": "View case study",
+          "url": "https://jessica17777.github.io/projects/recommendation-system.html"
+        }
+      ]
+    },
+    {
+      "title": "银行客户精准营销分析",
+      "titleEn": "Bank Customer Response Analytics",
+      "year": "2026",
+      "type": "商业分析训练营",
+      "typeEn": "Business analytics program",
+      "status": "已完成",
+      "statusEn": "Completed",
+      "role": "独立完成",
+      "roleEn": "Independent project",
+      "contribution": "独立完成 RFM 分层、特征衍生、IV 筛选、模型比较、评分卡转换与 PSI 监控。",
+      "contributionEn": "Completed RFM segmentation, feature engineering, IV screening, model comparison, scorecard conversion and PSI monitoring independently.",
+      "description": "对 4,050 名客户比较逻辑回归、决策树和随机森林。逻辑回归测试 AUC 为 0.7222，随机森林为 0.7209；最终选择兼顾效果、解释性与落地成本的逻辑回归，并输出营销评分卡与稳定性监控。",
+      "descriptionEn": "Compared logistic regression, decision trees and random forests across 4,050 customers. Logistic regression achieved a test AUC of 0.7222 versus 0.7209 for random forest and was selected for its balance of performance, interpretability and deployment cost.",
+      "image": "/images/projects/bank-feature-importance.png",
+      "links": [
+        {
+          "label": "查看项目案例",
+          "labelEn": "View case study",
+          "url": "https://jessica17777.github.io/projects/bank-marketing.html"
+        }
+      ]
+    },
+    {
+      "title": "北交所上市公司投资价值研究",
+      "titleEn": "Beijing Stock Exchange Company Valuation",
+      "year": "2026",
+      "type": "商业分析训练营",
+      "typeEn": "Business analytics program",
+      "status": "已完成",
+      "statusEn": "Completed",
+      "role": "第八组组长",
+      "roleEn": "Team lead",
+      "contribution": "负责数据清洗、指标处理、因子分析与聚类建模，协调汇报并核查最终结果。",
+      "contributionEn": "Led data preparation, indicator processing, factor analysis, clustering, final presentation coordination and result verification.",
+      "description": "基于 19 项财务与交易指标分析 265 家北交所公司。KMO 为 0.6622，提取 6 个公因子，累计解释率超过 80%；K-Means 形成四类公司画像，并进一步进行行业与地域交叉分析。",
+      "descriptionEn": "Analyzed 265 Beijing Stock Exchange companies using 19 financial and market indicators. Six factors explained more than 80% of variance, while K-Means produced four company profiles for industry and regional analysis.",
+      "image": "/images/projects/bse-clusters.png",
+      "links": [
+        {
+          "label": "查看项目案例",
+          "labelEn": "View case study",
+          "url": "https://jessica17777.github.io/projects/bse-valuation.html"
+        }
+      ]
+    },
+    {
+      "title": "FinGuide 模拟投资学习工具",
+      "titleEn": "FinGuide Investment Learning Tool",
+      "year": "2026",
+      "type": "独立开发",
+      "typeEn": "Independent build",
+      "status": "持续维护",
+      "statusEn": "Ongoing",
+      "role": "产品设计与前端开发",
+      "roleEn": "Product design & frontend",
+      "contribution": "独立设计并开发行情、交易、持仓、净值、DCF 估值与复利计算等交互模块。",
+      "contributionEn": "Designed and built the market, trading, portfolio, net-value, DCF and compound-return modules independently.",
+      "description": "面向投资入门的纯前端模拟工具，覆盖 A 股 T+1 规则、费用、持仓收益、交易日净值、DCF 与复利计算。项目重点处理状态持久化、交易约束与教学口径的一致性。",
+      "descriptionEn": "A browser-based A-share learning simulator with T+1 constraints, trading fees, portfolio accounting, daily net value, DCF and compound-return tools. The project emphasizes persistent state, rule consistency and clear educational conventions.",
+      "links": [
+        {
+          "label": "打开 FinGuide",
+          "labelEn": "Open FinGuide",
+          "url": "https://jessica17777.github.io/finsim.html"
+        }
+      ]
+    },
+    {
+      "title": "大学生 GPA 影响因素分析",
+      "titleEn": "Factors Associated with University GPA",
+      "year": "2026",
+      "type": "课程项目",
+      "typeEn": "Course project",
+      "status": "已完成",
+      "statusEn": "Completed",
+      "role": "R 数据分析",
+      "roleEn": "R data analysis",
+      "contribution": "完成探索性分析、分组统计、可视化与可复现 HTML 报告。",
+      "contributionEn": "Produced exploratory analysis, grouped statistics, visualizations and a reproducible HTML report.",
+      "description": "使用 R 对 4,137 条大学生样本进行分析，通过箱线图和分组统计比较 SAT 分数、性别与 GPA 的关系，并形成可复现的数据分析报告。",
+      "descriptionEn": "Used R to analyze 4,137 university-student records, comparing GPA patterns across SAT scores and gender through boxplots, grouped statistics and a reproducible HTML report.",
+      "links": []
+    }
+  ],
+  "publications": []
+}

@@ -1,0 +1,53 @@
+{
+  "headline": "用数据理解商业，用研究支持判断",
+  "headlineEn": "Understanding business through data",
+  "portrait": "/images/jiaqi-portrait.png",
+  "about": "我是严嘉琪，深圳大学金融科技专业本科生，预计于 2028 年毕业。目前 GPA 为 3.66 / 4.5，专业前 25%。\n\n主修课程：公司金融 A+、金融学 A+、微观经济学 A+、宏观经济学 A+、投资管理 A+、管理学原理 A。\n\n我习惯先把问题拆成可以验证的指标，再通过数据清洗、建模、结果解释与文档表达完成闭环。项目覆盖推荐系统、客户响应预测、上市公司价值分层和金融工具开发；课外长期参与志愿者组织与公益活动。",
+  "aboutEn": "I am Jiaqi Yan, an undergraduate in Financial Technology at Shenzhen University, expected to graduate in 2028. My GPA is 3.66 / 4.5, placing me in the top 25% of my cohort.\n\nCore courses: Corporate Finance A+, Finance A+, Microeconomics A+, Macroeconomics A+, Investment Management A+, Principles of Management A.\n\nI approach problems by turning them into measurable questions, then working through data preparation, modeling, interpretation and communication. My projects span recommendation systems, customer response prediction, listed-company valuation and financial tooling. I also have extensive experience in volunteer communications and public-interest events.",
+  "links": [
+    {
+      "label": "邮箱",
+      "labelEn": "Email",
+      "url": "mailto:487475847@qq.com"
+    },
+    {
+      "label": "GitHub",
+      "labelEn": "GitHub",
+      "url": "https://github.com/Jessica17777"
+    },
+    {
+      "label": "作品集 PDF",
+      "labelEn": "Portfolio PDF",
+      "url": "/portfolio.pdf"
+    },
+    {
+      "label": "FinGuide",
+      "labelEn": "FinGuide",
+      "url": "https://jessica17777.github.io/finsim.html"
+    }
+  ],
+  "cv": {
+    "label": "下载作品集",
+    "labelEn": "Download portfolio",
+    "url": "/portfolio.pdf"
+  },
+  "websiteHistory": [
+    {
+      "date": "2024-09-01",
+      "description": "入学深圳大学金融科技学院，攻读金融科技本科专业。",
+      "descriptionEn": "Enrolled in the College of FinTech at Shenzhen University to study Financial Technology."
+    },
+    {
+      "date": "2026-07-01",
+      "description": "完成推荐系统、银行营销分析和北交所公司价值研究等课程与训练营项目。",
+      "descriptionEn": "Completed projects in recommendation systems, bank marketing analytics and Beijing Stock Exchange company research."
+    },
+    {
+      "date": "2026-11-30",
+      "description": "完成 FinGuide 模拟投资学习工具，并持续推进数据分析与公益实践。",
+      "descriptionEn": "Completed FinGuide and continued work across data analysis and public-interest initiatives."
+    }
+  ],
+  "interests": "金融数据分析、投资研究、推荐系统、公益传播",
+  "interestsEn": "Financial data analysis, investment research, recommendation systems and public-interest communications"
+}
