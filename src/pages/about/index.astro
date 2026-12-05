@@ -9,6 +9,5 @@ const {headings,html:profileHTML}=pagePresentation(pageSchema(z).parse(data),'ab
 const html=profileHTML
 const introduction=headings.find(heading=>heading.slug==='introduction')
 if(introduction)introduction.text=en?'Introduction':'介绍'
-headings.push({depth:2,slug:'about-comments',text:en?'Messages':'留言'})
 ---
-<PageLayout largeTitle wide comments commentHeadingId='about-comments' title={en?'About':'关于'} {headings}><Fragment set:html={html}/></PageLayout>
+<PageLayout largeTitle wide title={en?'About':'关于'} {headings}><Fragment set:html={html}/></PageLayout>

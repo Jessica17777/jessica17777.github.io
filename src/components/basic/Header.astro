@@ -2,7 +2,6 @@
 import config from '@/site-config'
 import { Icon } from '@/components/user'
 import LanguageSwitch from '@/components/user/LanguageSwitch.astro'
-import HeaderAccount from './HeaderAccount.astro'
 import {menuNames,blogCategories,isBlogMenu} from './navigation'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
@@ -92,7 +91,6 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
     <!-- buttons -->
     <div class='header-controls z-30 flex gap-x-4'>
       <LanguageSwitch />
-      <HeaderAccount />
       <button
         id='toggleMenu' aria-expanded='false' aria-controls='headerExpandConetent'
         class='rounded-md border p-1.5 transition-colors hover:bg-border lg:hidden lg:group-[.not-top]:rounded-xl'
