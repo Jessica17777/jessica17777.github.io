@@ -1,7 +1,9 @@
 {
   "location": "深圳，中国",
   "locationEn": "Shenzhen, China",
-  "about": "我目前就读于深圳大学金融科技专业，关注数据分析如何改善金融决策，也关心技术如何服务具体的人与社会议题。我做过推荐系统、银行客户响应预测和北交所公司价值分层，并独立开发了模拟 A 股交易与投资分析工具 FinGuide。\n\n项目之外，我长期参与公益传播、活动策划和志愿者组织。过去一年累计志愿服务 240 小时，担任志愿者联合会宣传部部长和鲜花义卖活动负责人。",
-  "aboutEn": "I am a fintech student at Shenzhen University, interested in how data analysis can improve financial decisions and how technology can serve people and public-interest causes. My work spans recommendation systems, bank marketing analytics, listed-company valuation research and FinGuide, an interactive A-share investment learning tool.\n\nBeyond coursework, I have contributed 240 volunteer hours over the past year and led communications and fundraising initiatives through Shenzhen University's volunteer federation.",
+  "positioning": "深圳大学金融科技本科生，GPA 3.66/4.5，专业前 25%。项目覆盖推荐系统、银行客户响应预测、北交所公司价值分层与 A 股模拟工具 FinGuide，能够把数据清洗、建模、结果解释和文档表达串成完整项目。",
+  "positioningEn": "A Financial Technology undergraduate at Shenzhen University with a GPA of 3.66/4.5, ranked in the top 25% of the cohort. My projects span recommendation systems, bank customer response prediction, listed-company valuation and the FinGuide A-share simulation tool, connecting data preparation, modeling, interpretation and written communication.",
+  "about": "我关注数据怎样帮助金融业务形成更清晰的判断，也在意一个方案能否真正被组织执行。课程项目之外，我担任志愿者联合会宣传部部长和鲜花义卖活动负责人，过去一年累计志愿服务 240 小时。",
+  "aboutEn": "I am interested in how data can improve financial decisions and whether a solution can actually be delivered. Beyond coursework, I led communications for the Shenzhen University Volunteer Federation and a charity flower sale, contributing 240 volunteer hours over the past year.",
   "avatarWebp": ""
 }
