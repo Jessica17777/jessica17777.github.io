@@ -205,8 +205,10 @@ body{
   border:none;
   border-radius:8px;
   padding:10px 24px;
+  min-height:44px;
   font-weight:600;
   cursor:pointer;
+  touch-action:manipulation;
   font-size:0.85rem
 }
 .btn-sell{
@@ -215,8 +217,10 @@ body{
   border:none;
   border-radius:8px;
   padding:10px 24px;
+  min-height:44px;
   font-weight:600;
   cursor:pointer;
+  touch-action:manipulation;
   font-size:0.85rem
 }
 .btn-primary{
@@ -225,12 +229,15 @@ body{
   border:none;
   border-radius:5px;
   padding:10px 24px;
+  min-height:44px;
   font-weight:600;
   cursor:pointer;
+  touch-action:manipulation;
   font-size:0.85rem;
   margin-top:8px
 }
 .btn-primary:hover,.btn-buy:hover,.btn-sell:hover{filter:brightness(.94)}
+.nav-item,.stock-row[onclick]{touch-action:manipulation}
 /* 工具布局 */
 .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{
@@ -274,7 +281,9 @@ input.tool-input{
 /* 移动端适配 */
 @media(max-width:600px){
   .container{padding:0 14px}
+  .container.content{padding:0 14px calc(140px + env(safe-area-inset-bottom))}
   .top-bar .back-link{display:none}
+  .top-bar,.bottom-nav{backdrop-filter:none;-webkit-backdrop-filter:none}
   .bottom-nav{
     bottom:0;width:100%;
     border-left:0;border-right:0;border-bottom:0;border-radius:0;
@@ -284,6 +293,8 @@ input.tool-input{
   .stat-grid{grid-template-columns:repeat(2,1fr)}
   .tool-grid{grid-template-columns:1fr}
   .market-item{min-width:110px}
+  .market-bar .container{overscroll-behavior-x:contain;scrollbar-width:none}
+  .market-bar .container::-webkit-scrollbar{display:none}
 }
 </style>
 </head>
