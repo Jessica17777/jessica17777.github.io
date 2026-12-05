@@ -1,0 +1,14 @@
+---
+import PageLayout from '@/layouts/BaseLayout.astro'
+const en=Astro.currentLocale==='en'
+---
+<PageLayout meta={{title:en?'Email subscriptions':'邮件订阅'}}>
+  <main class='mx-auto max-w-lg py-10 sm:py-16' data-unsubscribe-page data-en={String(en)}>
+    <h1 class='text-2xl font-medium'>{en?'Email subscriptions':'邮件订阅'}</h1>
+    <p class='mt-5 text-sm leading-7' data-unsubscribe-status role='status' aria-live='polite'>{en?'Email subscriptions are not connected in this demo.':'演示站未接入邮件订阅服务。'}</p>
+    <form class='mt-6' data-unsubscribe-form hidden>
+      <button type='submit' class='rounded-lg border border-primary bg-primary px-5 py-3 text-sm text-primary-foreground disabled:opacity-50'>{en?'Unsubscribe':'取消订阅'}</button>
+    </form>
+    <a class='mt-8 inline-block text-sm underline underline-offset-4' href={en?'/en':'/'}>{en?'Return home':'返回首页'}</a>
+  </main>
+</PageLayout>

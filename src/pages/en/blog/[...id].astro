@@ -1,0 +1,30 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+
+import { getBlogCollectionEn, sortMDByDate } from '@/server'
+import PostLayout from '@/layouts/BlogPost.astro'
+import { blogCacheKey } from '@/utils/incremental-content'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const posts = sortMDByDate(await getBlogCollectionEn())
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post, posts },
+    cacheKey: blogCacheKey(post, posts)
+  }))
+}
+
+type Props = {
+  post: CollectionEntry<'blogEn'>
+  posts: CollectionEntry<'blogEn'>[]
+}
+
+const { post, posts } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(post)
+---
+
+<PostLayout {post} {posts} {headings} {remarkPluginFrontmatter}>
+  <Content />
+</PostLayout>

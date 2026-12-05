@@ -1,0 +1,8 @@
+---
+import {SiteSearch} from '@/components/pages'
+import PageLayout from '@/layouts/BaseLayout.astro'
+const en=Astro.currentLocale==='en'
+---
+<PageLayout meta={{title:en?'Search':'站内搜索'}}>
+  <main class='min-h-[45vh]'><h1 class='text-3xl font-medium'>{en?'Search':'站内搜索'}</h1><SiteSearch/></main>
+</PageLayout>

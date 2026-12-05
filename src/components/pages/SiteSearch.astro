@@ -1,0 +1,49 @@
+---
+import { withBase } from '@/utils/paths'
+import {getBlogCollection,getBlogCollectionEn} from '@/server'
+import {getResearch} from '@/libs/research-content'
+const en=Astro.currentLocale==='en'
+const prefix=en?'/en':''
+const posts=en?await getBlogCollectionEn():await getBlogCollection()
+const research=await getResearch(en)
+const entries=[
+  {title:en?'About Jiaqi Yan':'关于严嘉琪',url:`${prefix}/about`,description:en?'Financial Technology at Shenzhen University':'深圳大学金融科技专业'},
+  {title:en?'Selected Projects':'项目经历',url:`${prefix}/academic`,description:en?'Data analysis, investment research and fintech projects':'数据分析、投资研究与金融科技项目'},
+  ...research.map(post=>({title:post.data.title,url:`${prefix}/academic/${post.id}`,description:post.data.description,body:post.body||''})),
+  ...posts.map(post=>({title:post.data.title,url:`${prefix}/blog/${post.id}`,description:post.data.description,body:post.body||''}))
+].map(entry=>({...entry,url:withBase(entry.url)}))
+---
+<site-search data-entries={JSON.stringify(entries)} data-en={en?'true':'false'}>
+  <label class='sr-only' for='search-query'>{en?'Search':'搜索关键字'}</label>
+  <input id='search-query' type='search' placeholder={en?'Search pages and projects…':'搜索页面与项目…'} class='my-5 w-full rounded-xl border-2 bg-transparent px-4 py-3 outline-none focus:border-foreground' autocomplete='off'/>
+  <p class='mb-5 text-sm text-muted-foreground' aria-live='polite'></p>
+  <ul class='flex flex-col gap-4'></ul>
+</site-search>
+<script>
+  class SiteSearch extends HTMLElement {
+    connectedCallback() {
+      const entries=JSON.parse(this.dataset.entries||'[]') as Array<{title:string;url:string;description:string;body?:string}>
+      const en=this.dataset.en==='true'
+      const input=this.querySelector('input')!
+      const list=this.querySelector('ul')!
+      const status=this.querySelector('p')!
+      const render=()=>{
+        const query=input.value.trim().toLocaleLowerCase()
+        const results=entries.filter(entry=>[entry.title,entry.description,entry.body||''].join(' ').toLocaleLowerCase().includes(query))
+        status.textContent=en?`${results.length} results`:`找到 ${results.length} 个结果`
+        list.replaceChildren()
+        for(const entry of results){
+          const li=document.createElement('li')
+          const link=document.createElement('a');link.href=entry.url
+          link.className='block rounded-xl border bg-card px-5 py-4 transition-colors hover:bg-muted/30'
+          const title=document.createElement('span');title.className='font-medium';title.textContent=entry.title
+          const desc=document.createElement('p');desc.className='mt-2 text-sm text-muted-foreground';desc.textContent=entry.description
+          link.append(title,desc);li.append(link);list.append(li)
+        }
+        if(!results.length)status.textContent=en?'No matches. Try another keyword.':'暂未找到相关内容，换个关键字试试。'
+      }
+      input.addEventListener('input',render);render()
+    }
+  }
+  customElements.define('site-search',SiteSearch)
+</script>

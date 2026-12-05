@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>银行客户精准营销分析｜严嘉琪</title>
+<meta name="description" content="银行客户响应预测项目：RFM、IV筛选、模型比较、营销评分卡与PSI稳定性监控。">
+<link rel="stylesheet" href="../assets/project.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="back" href="../index.html#projects">← 返回项目列表</a>
+    <span class="brand">严嘉琪 / PROJECT NOTES</span>
+  </div>
+</header>
+
+<main class="wrap article">
+  <aside class="side">
+    <div>
+      <div class="side-label">PROJECT 02</div>
+      <dl>
+        <div><dt>时间</dt><dd>2026 暑期</dd></div>
+        <div><dt>角色</dt><dd>独立完成</dd></div>
+        <div><dt>任务</dt><dd>客户响应预测与名单排序</dd></div>
+        <div><dt>工具</dt><dd>Python / RFM / 机器学习 / Excel</dd></div>
+      </dl>
+    </div>
+  </aside>
+
+  <article class="article-main">
+    <header class="article-head">
+      <div class="kicker">FINANCE × CUSTOMER ANALYTICS</div>
+      <h1>把客户响应预测做成一张可用的营销评分卡</h1>
+      <p class="dek">对 4,050 名银行客户做分层、筛选和模型比较，再把预测概率转换成更接近业务使用方式的名单与评分卡。</p>
+      <p class="english-summary"><strong>English summary.</strong> An end-to-end customer response project covering RFM segmentation, feature engineering, IV screening, model comparison, scorecard conversion and post-launch stability monitoring.</p>
+    </header>
+
+    <div class="metrics">
+      <div class="metric"><strong>4,050</strong><span>客户样本</span></div>
+      <div class="metric"><strong>0.7222</strong><span>逻辑回归测试AUC</span></div>
+      <div class="metric"><strong>70%+</strong><span>高分组实际响应率</span></div>
+      <div class="metric"><strong>0.0019</strong><span>PSI 稳定性指标</span></div>
+    </div>
+
+    <section class="section">
+      <h2>业务问题</h2>
+      <p>传统营销容易把资源平均投入全部客户，导致触达成本高、响应效率低。项目目标是从客户基本信息、产品持有和交易行为中找到高响应潜力人群，输出可供营销团队优先触达的名单。</p>
+      <p>这不是单纯追求更高 AUC，而是同时回答三个问题：哪些客户更可能响应、不同模型之间是否值得增加复杂度、模型上线后的客群分布是否稳定。</p>
+    </section>
+
+    <section class="section">
+      <h2>分析闭环</h2>
+      <div class="pipeline">
+        <div><strong>RFM 分层</strong><span>最近交易、频率与金额贡献</span></div>
+        <div><strong>特征筛选</strong><span>衍生变量与 IV 值比较</span></div>
+        <div><strong>模型比较</strong><span>逻辑回归 / 决策树 / 随机森林</span></div>
+        <div><strong>业务落地</strong><span>评分卡、名单排序与 PSI 监控</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>模型选择</h2>
+      <p>逻辑回归测试 AUC 为 0.7222，随机森林为 0.7209，两者非常接近；决策树为 0.6883。随机森林没有形成足够明显的性能优势，而逻辑回归更适合解释变量方向和转换成评分卡，因此最终选择逻辑回归作为生产评分模型。</p>
+      <p>新增变量分析还发现，年收入与总交易次数在随机森林中的重要性较高，但加入后测试 AUC 反而下降，说明高重要性不等于稳定增益。这个结果被保留在复盘中，而不是只展示表现更好的版本。</p>
+      <figure>
+        <img src="../assets/projects/bank-feature-importance.png" alt="银行客户响应模型变量重要性">
+        <figcaption>原始产出：随机森林变量重要性。收入与总交易次数在非线性模型中贡献较高，但需结合测试结果判断实际价值。</figcaption>
+      </figure>
+    </section>
+
+    <section class="section">
+      <h2>业务结果</h2>
+      <ul>
+        <li>逻辑回归评分卡可以按响应概率对客户名单排序，高分组实际响应率超过 70%。</li>
+        <li>PSI 为 0.0019，低于 0.1 稳定性阈值，说明评分分布没有明显漂移。</li>
+        <li>保险产品持有、汇款频率和账户余额等变量，是解释客户响应差异的重要业务信号。</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>我的职责与 AI 协作</h2>
+      <p>我独立完成数据清洗、RFM 分层、特征衍生、IV 筛选、模型比较、评分卡转换、PSI 监控和汇报材料。AI 工具用于辅助排查 Python/R 代码、理解评价指标和优化报告结构，最终数据和结论均重新运行核验。</p>
+    </section>
+
+    <section class="section">
+      <h2>复盘</h2>
+      <p>这个项目让我理解，模型效果、可解释性和稳定性需要同时考虑。只比较 AUC 会忽略业务落地成本；而只看变量重要性，也可能把不稳定的新增变量放进模型。</p>
+      <p>后续可以进一步补充概率校准、基于真实营销成本的最优阈值、跨时间验证和更细的分群稳定性检验。</p>
+    </section>
+
+    <nav class="project-nav">
+      <a href="recommendation-system.html">← 上一个：推荐系统</a>
+      <a href="bse-valuation.html">下一个：北交所投资价值研究 →</a>
+    </nav>
+  </article>
+</main>
+</body>
+</html>

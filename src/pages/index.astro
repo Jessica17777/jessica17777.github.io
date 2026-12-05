@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets'
+import { Card, Icon, Label } from '@/components/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Section from '@/components/home/Section.astro'
+import avatar from '@/assets/jiaqi-portrait.png'
+import home from '@/public/home-page.json'
+import config from '@/site-config'
+const en=Astro.currentLocale==='en'
+const avatarAlt=en ? 'Profile avatar' : '头像'
+const avatarClass='size-32 shrink-0 rounded-lg border object-cover p-1 sm:size-44'
+const profileName=en ? config.author_en : config.author
+const volunteerArticles=[
+  {date:'2026.03',title:'深大啄木鸟志愿服务队招募：啄木鸟行动，双语规范志愿行',titleEn:'Shenzhen University Woodpecker volunteer team recruitment',url:'https://mp.weixin.qq.com/s/dk-fmg8u3LEbzqEh6gvUKw'},
+  {date:'2025.09',title:'赛事盛会，由你添彩：志愿者文创产品需求征集',titleEn:'Call for volunteer merchandise ideas',url:'https://mp.weixin.qq.com/s/x7js4vDN90Uw9HrkxHVdzg'},
+  {date:'2025.06',title:'“小海豚”整装待发：深圳十五运会和残奥会志愿者通用培训收官',titleEn:'Shenzhen 15th National Games volunteer training concludes',url:'https://mp.weixin.qq.com/s/8LPqD9dKBo-kRDm6UVlCNQ'}
+]
+
+---
+<PageLayout meta={{title:en?'Home':'首页'}} highlightColor='#659EB933' plainBackground>
+  <main class='home-layout'>
+    <section class='home-profile animate' id='content-header'>
+      <div class='profile-heading'>
+        {home.avatarWebp
+          ? <img src={`data:image/webp;base64,${home.avatarWebp}`} alt={avatarAlt} width={240} height={240} class={avatarClass} />
+          : <Image src={avatar} alt={avatarAlt} width={240} height={240} class={avatarClass} loading='eager' />}
+        <div class='profile-details flex flex-col gap-y-4'>
+          <h1 class='text-3xl font-bold'>{profileName}</h1>
+          <div class='profile-tags flex flex-wrap gap-1'>
+            <Label title={en ? home.locationEn || home.location : home.location}><Icon name='location' class='size-4' slot='icon'/></Label>
+            {config.personal?.githubUsername&&<Label title='GitHub' as='a' href={'https://github.com/'+config.personal.githubUsername} target='_blank'><Icon name='github' class='size-4' slot='icon'/></Label>}
+            {config.personal?.email&&<Label title='email' as='a' href={'mailto:'+config.personal.email}><Icon name='email' class='size-4' slot='icon'/></Label>}
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id='content' class='home-content animate'>
+      <Section class='home-about' title={en?'About':'关于'}>
+        <p class='text-left lg:text-justify text-muted-foreground'>{en ? home.aboutEn || home.about : home.about}</p>
+        <a class='inline-flex w-fit self-end items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4' href={en?'/en/about':'/about'}>{en?'More':'更多'}<span aria-hidden='true'>→</span></a>
+      </Section>
+      <Section class='home-education' title={en?'Education':'教育背景'}>
+        <Card heading={en?'Shenzhen University':'深圳大学'} subheading={en?'Financial Technology, expected 2028':'金融科技，预计 2028 年毕业'} date='2024.09 — 2028.07'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'GPA 3.66 / 4.5, top 25% of the cohort.':'GPA 3.66 / 4.5，专业前 25%。'}</p>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'Core courses: Corporate Finance A+, Finance A+, Microeconomics A+, Macroeconomics A+, Investment Management A+, Principles of Management A.':'主修课程：公司金融 A+、金融学 A+、微观经济学 A+、宏观经济学 A+、投资管理 A+、管理学原理 A。'}</p>
+        </Card>
+      </Section>
+      <Section class='home-skills' title={en?'Skills':'能力'}>
+        <Card heading={en?'Finance':'金融分析'} subheading={en?'Corporate finance, financial analysis and valuation':'公司金融、财务分析与投资估值'}/>
+        <Card heading={en?'Data & tools':'数据与工具'} subheading='Python、R、SQL、Excel、iFinD、巨潮资讯'/>
+        <Card heading={en?'Collaboration':'协作与表达'} subheading={en?'Research writing, event planning and cross-team coordination':'研究报告、活动策划与跨部门沟通'}/>
+      </Section>
+      <Section class='home-projects' title={en?'Projects':'项目'}>
+        <Card as='a' href='https://jessica17777.github.io/projects/recommendation-system.html' target='_blank' rel='noopener noreferrer' heading={en?'Movie Top-10 Recommendation System':'电影 Top-10 推荐系统'} subheading={en?'MovieLens 1M, six models, NDCG@10':'MovieLens 1M，六类模型，NDCG@10'} date='2026'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'LightGCN reached a final NDCG@10 of 0.2109 after validation-based model selection.':'在验证集选型后，LightGCN 最终 NDCG@10 为 0.2109。'}</p>
+        </Card>
+        <Card as='a' href='https://jessica17777.github.io/projects/bank-marketing.html' target='_blank' rel='noopener noreferrer' heading={en?'Bank Customer Response Analytics':'银行客户精准营销分析'} subheading={en?'RFM, logistic regression and scorecard':'RFM，逻辑回归与营销评分卡'} date='2026'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'Compared three models for 4,050 customers; logistic regression achieved a test AUC of 0.7222.':'对 4,050 名客户比较三类模型，逻辑回归测试 AUC 为 0.7222。'}</p>
+        </Card>
+        <Card as='a' href='https://jessica17777.github.io/projects/bse-valuation.html' target='_blank' rel='noopener noreferrer' heading={en?'Beijing Stock Exchange Company Valuation':'北交所上市公司投资价值研究'} subheading={en?'Factor analysis, K-Means and investment profiles':'因子分析，K-Means 与投资画像'} date='2026'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'Six factors explained over 80% of variance across 265 listed companies, forming four valuation profiles.':'对 265 家公司提取 6 个公因子，累计解释率超过 80%，形成四类投资画像。'}</p>
+        </Card>
+        <Card as='a' href='https://jessica17777.github.io/finsim.html' target='_blank' rel='noopener noreferrer' heading='FinGuide' subheading={en?'A-share simulation, portfolio analysis and DCF':'A 股模拟交易，持仓分析与 DCF'} date='2026'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'An interactive learning tool covering T+1 trading, portfolio returns, DCF and compound-return calculations.':'覆盖 T+1、持仓收益、DCF 与复利计算的交互式投资学习工具。'}</p>
+        </Card>
+      </Section>
+      <Section class='home-practice' title={en?'Practice':'实践'}>
+        <Card heading={en?'Volunteer Federation, Communications Lead':'深圳大学志愿者联合会 宣传部部长'} subheading={en?'Content review, event planning and public-interest communications':'内容审核、活动策划与公益传播'} date='2025.06 — 2026.06'>
+          <p class='text-sm leading-6 text-muted-foreground'>{en?'Led 30+ WeChat article reviews and coordinated a four-day charity flower sale that raised RMB 32,528.80.':'统筹审核发布推文 30 余篇；作为鲜花义卖负责人，4 天累计筹款 32,528.80 元。'}</p>
+          <div class='mt-2 flex flex-col gap-y-2'>
+            <p class='text-sm font-medium text-foreground'>{en?'Selected articles':'代表作品'}</p>
+            {volunteerArticles.map(article=><a href={article.url} target='_blank' rel='noopener noreferrer' class='flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-6 text-muted-foreground transition-colors hover:text-foreground'><time class='shrink-0 font-sans text-xs tabular-nums text-muted-foreground/80'>{article.date}</time><span>{en?article.titleEn:article.title}</span><span aria-hidden='true'>↗</span></a>)}
+          </div>
+        </Card>
+      </Section>
+    </div>
+  </main>
+</PageLayout>
+
+<style>
+  .home-layout { display: grid; gap: 2.5rem; align-items: start; }
+  .home-profile { min-width: 0; }
+  .profile-heading { display: flex; align-items: center; gap: 1.5rem; }
+  .profile-details { min-width: 0; }
+  .profile-details h1 { letter-spacing: -.035em; }
+  .home-content { display: grid; gap: 2.5rem; min-width: 0; }
+  .home-content :global(section) { min-width: 0; }
+  .home-content :global(section > div:last-child) { min-width: 0; }
+  .home-about :global(p) { line-height: 1.95; }
+  @media (min-width: 768px) {
+    .home-content :global(.home-education > div:last-child > div) {
+      flex: 1;
+      height: auto;
+      display: block;
+    }
+  }
+  @media (max-width: 1023px) {
+    .home-about :global(p) { text-align: start; text-align-last: auto; text-justify: none; text-wrap: wrap; white-space: normal; word-spacing: normal; letter-spacing: normal; overflow-wrap: break-word; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(.home-about), .home-content :global(.home-projects), .home-content :global(.home-practice) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .home-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 1.25rem 2rem; }
+    .home-profile { position: sticky; top: 7rem; padding-top: .25rem; }
+    .profile-heading { flex-direction: column; align-items: flex-start; gap: 1.75rem; }
+    .profile-details { gap: 1.25rem; }
+    .profile-details h1 { font-size: 2.25rem; }
+    .profile-details :global(.flex-wrap) { row-gap: .5rem; }
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; row-gap: 2.75rem; }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(section > div:first-child) { min-width: 0; }
+    .home-content :global(h2) { font-size: 1.15rem; letter-spacing: .015em; }
+    .home-content :global(.home-about), .home-content :global(.home-projects), .home-content :global(.home-practice) { grid-column: 1 / -1; }
+    .home-about :global(h2) { font-size: 1.75rem; letter-spacing: -.025em; }
+    .home-about :global(p) { font-size: 1.0625rem; }
+    .home-content :global(.home-education), .home-content :global(.home-skills) { padding-top: 1.5rem; border-top: 1px solid hsl(var(--border)); }
+  }
+  @media (max-width: 479px) {
+    .profile-heading { gap: 1rem; align-items: flex-start; }
+    .profile-heading :global(img) { width: 9.5rem; height: 9.5rem; }
+    .profile-details h1 { font-size: clamp(1.75rem, 8vw, 2rem); line-height: 1; margin-top: calc(-.25em + 10px); }
+    .profile-details { flex: 1; gap: .75rem; }
+    .profile-tags { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: .375rem; }
+    .profile-tags > :global(*) { width: fit-content; max-width: 100%; min-height: 2.5rem; padding: .5rem; justify-content: flex-start; font-size: .9375rem; }
+  }
+  @media (max-width: 359px) {
+    .profile-heading { gap: .75rem; }
+    .profile-heading :global(img) { width: 8.75rem; height: 8.75rem; }
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :global(html:not(.dark)) .home-content :global(.home-education > div:last-child > div) {
+      background-color: hsl(var(--card) / .58);
+      -webkit-backdrop-filter: blur(16px) saturate(1.08);
+      backdrop-filter: blur(16px) saturate(1.08);
+    }
+  }
+</style>

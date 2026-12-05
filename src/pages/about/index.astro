@@ -1,0 +1,14 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+import data from '@/public/about-page.json'
+import {z} from 'astro/zod'
+import {pageSchema,pagePresentation} from '@/libs/editable-page.mjs'
+import '@/assets/styles/editable-page.css'
+const en=Astro.currentLocale==='en'
+const {headings,html:profileHTML}=pagePresentation(pageSchema(z).parse(data),'about',en,v=>v,'',false)
+const html=profileHTML
+const introduction=headings.find(heading=>heading.slug==='introduction')
+if(introduction)introduction.text=en?'Introduction':'介绍'
+headings.push({depth:2,slug:'about-comments',text:en?'Messages':'留言'})
+---
+<PageLayout largeTitle wide comments commentHeadingId='about-comments' title={en?'About':'关于'} {headings}><Fragment set:html={html}/></PageLayout>
